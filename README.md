@@ -1,10 +1,11 @@
 # `opn-prime-factors`
 
 [![Verify Proofs](https://github.com/batchatco/opn-prime-factors/actions/workflows/verify.yml/badge.svg)](https://github.com/batchatco/opn-prime-factors/actions/workflows/verify.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24917060.svg)](https://doi.org/10.5281/zenodo.24917060)
 
 Elementary **power-saving upper bounds** on the second-largest, third-largest, and general $j$-th largest prime factors of an odd perfect number $N = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k}$ ($p_1 < \dots < p_k$, $P_j(N) := p_{k-j+1}$), formally verified **end-to-end in pure Lean 4** (`v4.36.0`, core + `Init` only, no external libraries, no `sorry`, no `native_decide`, no custom axioms) from literal arithmetic definitions—including Euler's theorem, $\omega(N) \ge 3$, the full Acquaah–Konyagin bound $P_1(N)^3 < 3N$, and the exact integer constants below.
 
-**Manuscript:** Bradley Arthur Taylor, *Power-Saving Upper Bounds on the Second, Third, and $j$-th Largest Prime Factors of an Odd Perfect Number* (December 6, 2026) ([local PDF](paper/main.pdf)).
+**Manuscript:** Bradley Arthur Taylor, *Power-Saving Upper Bounds on the Second, Third, and $j$-th Largest Prime Factors of an Odd Perfect Number* (December 6, 2026) — [Zenodo Preprint (DOI: 10.5281/zenodo.24917060)](https://zenodo.org/records/24917060) · [local PDF](paper/main.pdf).
 
 ## Headline Results
 
@@ -103,6 +104,20 @@ Checks all exact decimal brackets, every rounded $K^{1/a}$ entry in Table 2, the
 ```bash
 make -C paper pdf
 make -C paper clean
+```
+
+## Citation
+
+```bibtex
+@misc{Taylor2026OPNPrimeFactors,
+  author       = {Taylor, Bradley Arthur},
+  title        = {Power-Saving Upper Bounds on the Second, Third, and $j$-th Largest Prime Factors of an Odd Perfect Number},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24917060},
+  url          = {https://doi.org/10.5281/zenodo.24917060}
+}
 ```
 
 ## AI-Assistance Disclosure
