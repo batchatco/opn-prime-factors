@@ -23,7 +23,7 @@
     3. Theorems 1.1 & 1.2 (`second_largest_and_product_bounds`, closed unconditionally in
        `Unconditional.lean` as `theorem_1_1_second_largest_prime` and `theorem_1_2_top_two_product`):
          - Q^21 < 24576 * N^4   (Q < 1.62 * N^(4/21))
-         - (P * Q)^25 < C2_sharp * N^12 < 5^25 * N^12   (where 2 * C2_sharp = 1536^3 * 3^13)
+         - (P * Q)^25 < C2_sharp * N^12   (where C2_sharp = 2^11 * 3 * 1536^3, P * Q < 3.42 * N^(12/25))
 
     4. Theorem 1.3 (`jth_largest_prime_bound`, `coeff_lt_two_pow`, closed unconditionally in
        `Unconditional.lean` as `theorem_1_3_jth_largest_prime`):
@@ -1571,19 +1571,20 @@ theorem split_Q_val_P_succ {Q P : Nat} (hQ : IsPrime Q) (hQ3 : 3 ≤ Q) (hP_odd 
       exact ⟨m, hm_pos, by rw [hk]; ac_rfl, h2⟩
   · left; exact h1
 
-/-- The exact sharp constant `C₂ = 1536^3 * 3^13 / 2 = 2,888,816,545,234,944`
-    for Theorem 1.2 (`(P₁(N) * P₂(N))^25 < C₂ * N^12`, `C₂^(1/25) < 4.16`). -/
-def C2_sharp : Nat := 2888816545234944
+/-- The bottleneck integer constant `C₂ = 2^11 * 3 * 1536^3 = 22,265,110,462,464`
+    for Theorem 1.2 (`(P₁(N) * P₂(N))^25 < C₂ * N^12`, `C₂^(1/25) = 3.4190... < 3.42`). -/
+def C2_sharp : Nat := 22265110462464
 
-theorem C2_sharp_eq : 2 * C2_sharp = 1536 ^ 3 * 3 ^ 13 := by decide
-theorem C2_sharp_ge_four_pow : 4 ^ 25 ≤ C2_sharp := by decide
-theorem C2_sharp_lt_five_pow : C2_sharp < 5 ^ 25 := by decide
+theorem C2_sharp_eq : C2_sharp = 2 ^ 11 * 3 * 1536 ^ 3 := by decide
+theorem C2_sharp_ge_ten_thirds : 10 ^ 25 ≤ 3 ^ 25 * C2_sharp := by decide
+theorem C2_sharp_lt_four_pow : C2_sharp < 4 ^ 25 := by decide
 
 /-- Helper: from any non-bottleneck branch `(P * Q)^a < K * N^b` with `b/a ≤ 12/25` and
-    `K ≤ 4^a`, deduce `(P * Q)^25 < C2_sharp * N^12` unconditionally for all `N ≥ 1`. -/
+    `3^a * K ≤ 10^a` (i.e. `K^(1/a) ≤ 10/3 < C₂^(1/25)`), deduce `(P * Q)^25 < C2_sharp * N^12`
+    unconditionally for all `N ≥ 1`. -/
 theorem pq25_of_branch {P Q N a b K : Nat} (hN : 1 ≤ N) (_ha : a ≠ 0)
     (hbranch : (P * Q) ^ a < K * N ^ b)
-    (hexp : b * 25 ≤ 12 * a) (hK : K ≤ 4 ^ a) :
+    (hexp : b * 25 ≤ 12 * a) (hK : 3 ^ a * K ≤ 10 ^ a) :
     (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
   have hpow_comm : ∀ (x m n : Nat), (x ^ m) ^ n = (x ^ n) ^ m := fun x m n => by
     rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm]
@@ -1592,9 +1593,14 @@ theorem pq25_of_branch {P Q N a b K : Nat} (hN : 1 ≤ N) (_ha : a ≠ 0)
   have hNpow : (N ^ b) ^ 25 ≤ (N ^ 12) ^ a := by
     rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hN hexp
   have hcoeff : K ^ 25 ≤ C2_sharp ^ a := by
-    calc K ^ 25 ≤ (4 ^ a) ^ 25 := Nat.pow_le_pow_left hK 25
-      _ = (4 ^ 25) ^ a := hpow_comm 4 a 25
-      _ ≤ C2_sharp ^ a := Nat.pow_le_pow_left C2_sharp_ge_four_pow a
+    have hmul : (3 ^ a) ^ 25 * K ^ 25 ≤ (3 ^ a) ^ 25 * C2_sharp ^ a := by
+      calc (3 ^ a) ^ 25 * K ^ 25 = (3 ^ a * K) ^ 25 := (Nat.mul_pow _ _ 25).symm
+        _ ≤ (10 ^ a) ^ 25 := Nat.pow_le_pow_left hK 25
+        _ = (10 ^ 25) ^ a := hpow_comm 10 a 25
+        _ ≤ (3 ^ 25 * C2_sharp) ^ a := Nat.pow_le_pow_left C2_sharp_ge_ten_thirds a
+        _ = (3 ^ 25) ^ a * C2_sharp ^ a := Nat.mul_pow _ _ a
+        _ = (3 ^ a) ^ 25 * C2_sharp ^ a := by rw [hpow_comm 3 25 a]
+    exact Nat.le_of_mul_le_mul_left hmul (Nat.pow_pos (Nat.pow_pos (by decide)))
   have hpowa : ((P * Q) ^ 25) ^ a < (C2_sharp * N ^ 12) ^ a := by
     calc ((P * Q) ^ 25) ^ a = ((P * Q) ^ a) ^ 25 := hpow_comm (P * Q) 25 a
       _ < K ^ 25 * (N ^ b) ^ 25 := h25
@@ -1877,35 +1883,50 @@ theorem case2_bounds {N Q P M : Nat}
       two_factor_supply_gap hperf hM hB_gt1 hQ3 hQP hQ hQ (Nat.le_refl Q) (Nat.le_refl Q)
         hfac hcop_MB hB_rat hM_lt (by rw [hv, Nat.pow_two]; ac_rfl)
     refine ⟨p2_of_vQ5_and_Q_v4 hv_pos (by omega) hvQ5 hQv4, ?_⟩
-    -- Exact bottleneck identity: 2^13 * (P*Q)^25 < 2^12 * 1536^3 * 3^13 * N^12 < 2^13 * 5^25 * N^12
-    have h2P_3Q2 : 2 * P < 3 * Q ^ 2 := by
-      have h1 := two_mul_sigmaPow_lt (e := 2) hQ3
-      rw [hu] at h1
-      have hle : 2 * P ≤ 2 * (P * u) := Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_right P hu_pos)
-      omega
-    have h12 := Nat.pow_lt_pow_left hQ4Pv (by decide : 12 ≠ 0)
-    have h3 := Nat.pow_lt_pow_left hQv4 (by decide : 3 ≠ 0)
-    have h13 := Nat.pow_lt_pow_left h2P_3Q2 (by decide : 13 ≠ 0)
-    rw [Nat.mul_pow, Nat.mul_pow, ← Nat.pow_mul, Nat.mul_pow] at h12
-    rw [Nat.mul_pow, ← Nat.pow_mul] at h3
-    rw [Nat.mul_pow, Nat.mul_pow, ← Nat.pow_mul] at h13
-    have hmul : (2 ^ 13 * v ^ 12 * Q ^ 26) * (P * Q) ^ 25 < (2 ^ 13 * v ^ 12 * Q ^ 26) * (C2_sharp * N ^ 12) := by
-      calc (2 ^ 13 * v ^ 12 * Q ^ 26) * (P * Q) ^ 25
-          = ((Q ^ 48 * P ^ 12 * v ^ 12) * Q ^ 3) * (2 ^ 13 * P ^ 13) := by
-            rw [Nat.mul_pow]
-            have hQ51 : Q ^ 26 * Q ^ 25 = Q ^ 48 * Q ^ 3 := by rw [← Nat.pow_add, ← Nat.pow_add]
-            have hP25 : P ^ 25 = P ^ 12 * P ^ 13 := by rw [← Nat.pow_add]
-            rw [hP25]
-            calc 2 ^ 13 * v ^ 12 * Q ^ 26 * (P ^ 12 * P ^ 13 * Q ^ 25)
-                = (Q ^ 26 * Q ^ 25) * P ^ 12 * v ^ 12 * 2 ^ 13 * P ^ 13 := by ac_rfl
-              _ = (Q ^ 48 * Q ^ 3) * P ^ 12 * v ^ 12 * 2 ^ 13 * P ^ 13 := by rw [hQ51]
-              _ = ((Q ^ 48 * P ^ 12 * v ^ 12) * Q ^ 3) * (2 ^ 13 * P ^ 13) := by ac_rfl
-        _ < ((2 ^ 12 * N ^ 12) * (1536 ^ 3 * v ^ 12)) * (3 ^ 13 * Q ^ 26) :=
-            Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt h12 h3) h13
-        _ = (v ^ 12 * Q ^ 26) * ((2 ^ 12 * 1536 ^ 3 * 3 ^ 13) * N ^ 12) := by ac_rfl
-        _ = (2 ^ 13 * v ^ 12 * Q ^ 26) * (C2_sharp * N ^ 12) := by
-            have hcoeff : 2 ^ 12 * 1536 ^ 3 * 3 ^ 13 = 2 ^ 13 * C2_sharp := by decide
-            rw [hcoeff]; ac_rfl
+    -- Bottleneck Subcase 2a: since P ∣ Q^2 + Q + 1, Q^2 + Q + 1 ≥ P gives v * (P*Q)^2 < 2*N;
+    -- combining with 2*(P*Q) < 3*Q^3 < 3 * 1536^3 * v^12 cancels v^12 directly:
+    -- (P*Q)^25 < 2^11 * 3 * 1536^3 * N^12 = C2_sharp * N^12!
+    have hvPQ2 : v * (P * Q) ^ 2 < 2 * N := by
+      have h2N : 2 * N = Q ^ 2 * sigmaPow Q 2 * v * (P + 1) := by
+        calc 2 * N = P * Q ^ 2 * (2 * M) := by rw [hfac]; ac_rfl
+          _ = P * Q ^ 2 * (u * v * (P + 1)) := by rw [h2M]
+          _ = Q ^ 2 * (P * u) * v * (P + 1) := by ac_rfl
+          _ = Q ^ 2 * sigmaPow Q 2 * v * (P + 1) := by rw [← hu]
+      rw [h2N]
+      have hP_le_sig : P ≤ sigmaPow Q 2 := by rw [hu]; exact Nat.le_mul_of_pos_right P hu_pos
+      have hP_lt_succ : P < P + 1 := by omega
+      calc v * (P * Q) ^ 2 = (Q ^ 2 * v) * (P * P) := by rw [Nat.mul_pow, Nat.pow_two P]; ac_rfl
+        _ < (Q ^ 2 * v) * (sigmaPow Q 2 * (P + 1)) :=
+            Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_le_of_lt hP_le_sig hP_lt_succ (by omega))
+              (Nat.mul_pos (Nat.pow_pos (by omega)) hv_pos)
+        _ = Q ^ 2 * sigmaPow Q 2 * v * (P + 1) := by ac_rfl
+    have h2PQ_3Q3 : 2 * (P * Q) < 3 * Q ^ 3 := by
+      have h2P_3Q2 : 2 * P < 3 * Q ^ 2 := by
+        have h1 := two_mul_sigmaPow_lt (e := 2) hQ3
+        rw [hu] at h1
+        have hle : 2 * P ≤ 2 * (P * u) := Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_right P hu_pos)
+        omega
+      calc 2 * (P * Q) = (2 * P) * Q := by ac_rfl
+        _ < (3 * Q ^ 2) * Q := Nat.mul_lt_mul_of_pos_right h2P_3Q2 (by omega)
+        _ = 3 * Q ^ 3 := by rw [Nat.pow_succ Q 2]; ac_rfl
+    have h2PQ_v12 : 2 * (P * Q) < 3 * 1536 ^ 3 * v ^ 12 := by
+      have h3 := Nat.pow_lt_pow_left hQv4 (by decide : 3 ≠ 0)
+      rw [Nat.mul_pow, ← Nat.pow_mul] at h3
+      calc 2 * (P * Q) < 3 * Q ^ 3 := h2PQ_3Q3
+        _ < 3 * (1536 ^ 3 * v ^ 12) := Nat.mul_lt_mul_of_pos_left h3 (by decide)
+        _ = 3 * 1536 ^ 3 * v ^ 12 := by ac_rfl
+    have h12 := Nat.pow_lt_pow_left hvPQ2 (by decide : 12 ≠ 0)
+    rw [Nat.mul_pow v, ← Nat.pow_mul (P * Q), Nat.mul_pow 2] at h12
+    have hmul : (2 * v ^ 12) * (P * Q) ^ 25 < (2 * v ^ 12) * (C2_sharp * N ^ 12) := by
+      calc (2 * v ^ 12) * (P * Q) ^ 25
+          = (2 * (P * Q)) * (v ^ 12 * (P * Q) ^ 24) := by rw [Nat.pow_succ (P * Q) 24]; ac_rfl
+        _ < (3 * 1536 ^ 3 * v ^ 12) * (2 ^ 12 * N ^ 12) := Nat.mul_lt_mul_of_lt_of_lt h2PQ_v12 h12
+        _ = (2 * v ^ 12) * (C2_sharp * N ^ 12) := by
+            have hcoeff : 3 * 1536 ^ 3 * 2 ^ 12 = 2 * C2_sharp := by decide
+            calc (3 * 1536 ^ 3 * v ^ 12) * (2 ^ 12 * N ^ 12)
+                = v ^ 12 * ((3 * 1536 ^ 3 * 2 ^ 12) * N ^ 12) := by ac_rfl
+              _ = v ^ 12 * ((2 * C2_sharp) * N ^ 12) := by rw [hcoeff]
+              _ = (2 * v ^ 12) * (C2_sharp * N ^ 12) := by ac_rfl
     exact Nat.lt_of_mul_lt_mul_left hmul
   · -- Subcase 2b: P ∤ Q^2 + Q + 1!
     have hP_nd_P1 : ¬ P ∣ P + 1 := fun h => by
@@ -2159,7 +2180,32 @@ theorem case2_bounds {N Q P M : Nat}
             _ = Q ^ 3 * (384 ^ 3 * 3 * N ^ 7) := by
                 rw [Nat.pow_succ N 6]; ac_rfl
         exact Nat.lt_of_mul_lt_mul_left hmul
-      exact pq25_of_branch hperf.1 (by decide) hPQ15 (by decide) (by decide)
+      -- Since N = M * (P * Q^2) ≥ 1 * (5 * 9) = 45, raising (PQ)^15 < 384^3 * 3 * N^7 to the
+      -- 5th power gives ((PQ)^25)^3 < (384^3 * 3)^5 * N^35 < (45 * C2_sharp^3) * N^35 ≤ (C2_sharp * N^12)^3.
+      have hN45 : 45 ≤ N := by
+        rw [hfac]
+        have hP5 : 5 ≤ P := by omega
+        have hQ9 : 9 ≤ Q ^ 2 := by rw [Nat.pow_two]; exact Nat.mul_le_mul hQ3 hQ3
+        have hPQ2 : 45 ≤ P * Q ^ 2 := Nat.mul_le_mul hP5 hQ9
+        calc 45 = 1 * 45 := (Nat.one_mul 45).symm
+          _ ≤ M * (P * Q ^ 2) := Nat.mul_le_mul hM hPQ2
+      have h5 := Nat.pow_lt_pow_left hPQ15 (by decide : 5 ≠ 0)
+      rw [Nat.mul_pow (384 ^ 3 * 3), ← Nat.pow_mul N] at h5
+      have hpow3 : ((P * Q) ^ 25) ^ 3 < (C2_sharp * N ^ 12) ^ 3 := by
+        have hcoeff : (384 ^ 3 * 3) ^ 5 < 45 * C2_sharp ^ 3 := by decide
+        have h75 : ((P * Q) ^ 25) ^ 3 = ((P * Q) ^ 15) ^ 5 := by
+          rw [← Nat.pow_mul, ← Nat.pow_mul]
+        calc ((P * Q) ^ 25) ^ 3 = ((P * Q) ^ 15) ^ 5 := h75
+          _ < (384 ^ 3 * 3) ^ 5 * N ^ 35 := h5
+          _ < (45 * C2_sharp ^ 3) * N ^ 35 := Nat.mul_lt_mul_of_pos_right hcoeff (Nat.pow_pos hperf.1)
+          _ ≤ (N * C2_sharp ^ 3) * N ^ 35 :=
+              Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hN45)
+          _ = C2_sharp ^ 3 * (N ^ 12) ^ 3 := by
+              rw [← Nat.pow_mul N 12 3, show (12 * 3 : Nat) = 35 + 1 by decide, Nat.pow_succ N 35]; ac_rfl
+          _ = (C2_sharp * N ^ 12) ^ 3 := (Nat.mul_pow _ _ 3).symm
+      rcases Nat.lt_or_ge ((P * Q) ^ 25) (C2_sharp * N ^ 12) with hlt | hge
+      · exact hlt
+      · exfalso; have := Nat.pow_le_pow_left hge 3; omega
 
 /-- Helper: Case 3 (neither P nor Q is special, a_P = a_Q = 2, N = M * (P^2 * Q^2)) gives BOTH
     `Q^21 < 24576 * N^4` AND `(P * Q)^25 < C2_sharp * N^12`. -/
@@ -2479,13 +2525,13 @@ theorem case3_bounds {N Q P M : Nat}
     SECTION 5: UNIFIED THEOREMS 1 & 2 (ALL EXPONENT CONFIGURATIONS)
     ========================================================================= -/
 
-/-- Master Unconditional Theorem 1 & Theorem 2:
+/-- Core Theorem 1.1 & Theorem 1.2 (closed unconditionally in `Unconditional.lean`):
     Let `N = M * (Q^aQ * P^aP)` be an odd perfect number with two largest prime factors
     `3 ≤ Q < P`, every prime dividing `M` strictly `< Q`, Euler exponent structure on `(aQ, aP)`
     (at most one is odd `≡ 1 (mod 4)`, the rest are positive even), and `P^3 < 3 * N`
-    (Lemma 1.2). Then unconditionally:
-      - Theorem 1: `Q^21 < 24576 * N^4`       (i.e. `Q < 1.62 * N^(4/21)`)
-      - Theorem 2: `(P * Q)^25 < 5^25 * N^12` (i.e. `P * Q < 5 * N^(12/25)`). -/
+    (Lemma 2.2). Then:
+      - Theorem 1.1: `Q^21 < 24576 * N^4`       (i.e. `Q < 1.62 * N^(4/21)`)
+      - Theorem 1.2: `(P * Q)^25 < C2_sharp * N^12` (where `C2_sharp = 2^11 * 3 * 1536^3`, `P * Q < 3.42 * N^(12/25)`). -/
 theorem second_largest_and_product_bounds {N Q P aQ aP M : Nat}
     (hperf : IsOddPerfect N)
     (hQ : IsPrime Q) (hQ3 : 3 ≤ Q) (hP : IsPrime P) (hQP : Q < P) (hM : 0 < M)

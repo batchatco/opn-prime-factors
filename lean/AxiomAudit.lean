@@ -33,9 +33,9 @@ private def auditedDecls : List Name :=
     `SecondLargestPrime.abundancy_gap_step0,
     `SecondLargestPrime.abundancy_gap_step1,
     `SecondLargestPrime.abundancy_gap_step2,
-    -- Sections 3–4: Case Analyses & Sharp Constant C₂ = 1536^3 * 3^13 / 2
+    -- Sections 3–4: Case Analyses & Constant C₂ = 2^11 * 3 * 1536^3
     `SecondLargestPrime.C2_sharp_eq,
-    `SecondLargestPrime.C2_sharp_lt_five_pow,
+    `SecondLargestPrime.C2_sharp_lt_four_pow,
     `SecondLargestPrime.two_factor_supply_gap,
     `SecondLargestPrime.one_factor_supply_gap,
     `SecondLargestPrime.case1_bounds,

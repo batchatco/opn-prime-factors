@@ -88,7 +88,9 @@ def primeFactors (n : Nat) : List Nat :=
 /-- Number of distinct prime divisors `ω(n)`. -/
 def omega (n : Nat) : Nat := (primeFactors n).length
 
-/-- The `j`-th largest prime factor `P_j(n) = p_{k - j + 1}` (1-indexed: `j = 1` is largest). -/
+/-- The `j`-th largest prime factor `P_j(n) = p_{k - j + 1}` (1-indexed: `j = 1` is largest,
+    intended for `1 ≤ j ≤ omega n`; by `Nat` subtraction, returns the smallest prime if
+    `j > omega n` and `0` if `j = 0`). -/
 def kthLargestPrime (n j : Nat) : Nat :=
   (primeFactors n)[(primeFactors n).length - j]?.getD 0
 
@@ -1018,7 +1020,7 @@ theorem split_top_j {N j : Nat} (hperf : IsOddPerfect N) (hj : 1 ≤ j) (hj_lt :
     omega
   exact ⟨hR3, hM_gt1, hS_gt1, hfac, hcop, hS_ge, hM_lt, hS_rat, hS_lb⟩
 
-/-- **Unconditional Theorem 1.1 & Theorem 1.2 (with exact sharp constant `C2_sharp = 1536^3 * 3^13 / 2`):**
+/-- **Unconditional Theorem 1.1 & Theorem 1.2 (with `C2_sharp = 2^11 * 3 * 1536^3`):**
     For EVERY odd perfect number `N`, with zero additional hypotheses:
       `P₂(N)^21 < 24576 * N^4`   AND   `(P₁(N) * P₂(N))^25 < C2_sharp * N^12`. -/
 theorem theorems_1_1_and_1_2_unconditional {N : Nat} (hperf : IsOddPerfect N) :
@@ -1110,9 +1112,8 @@ theorem theorem_1_1_second_largest_prime {N : Nat} (hperf : IsOddPerfect N) :
     kthLargestPrime N 2 ^ 21 < 24576 * N ^ 4 :=
   (theorems_1_1_and_1_2_unconditional hperf).1
 
-/-- **Unconditional Theorem 1.2 (exact sharp constant):**
-    `(P₁(N) * P₂(N))^25 < C2_sharp * N^12` (where `2 * C2_sharp = 1536^3 * 3^13`)
-    for every odd perfect number `N`. -/
+/-- **Unconditional Theorem 1.2 (`C2_sharp = 2^11 * 3 * 1536^3`):**
+    `(P₁(N) * P₂(N))^25 < C2_sharp * N^12` for every odd perfect number `N`. -/
 theorem theorem_1_2_top_two_product {N : Nat} (hperf : IsOddPerfect N) :
     (kthLargestPrime N 1 * kthLargestPrime N 2) ^ 25 < C2_sharp * N ^ 12 :=
   (theorems_1_1_and_1_2_unconditional hperf).2

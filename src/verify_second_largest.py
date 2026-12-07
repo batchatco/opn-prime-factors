@@ -8,27 +8,36 @@ Uses ONLY Python 3 standard-library exact integer / Fraction arithmetic
 (no third-party dependencies, no floating-point comparisons in assertions).
 
 Note: All main theorems (Theorems 1.1–1.3, including Euler's theorem,
-Acquaah–Konyagin P_1^3 < 3*N, and the exact sharp constant C_2 = 1536^3 * 3^13 / 2)
+Acquaah–Konyagin P_1^3 < 3*N, and the exact constant C_2 = 2^11 * 3 * 1536^3)
 are proved end-to-end in Lean 4 (lean/SecondLargestPrime.lean, lean/Unconditional.lean).
 This script independently verifies every exact rational decimal bracket,
-every Table 2 rounded K^(1/a) entry, the crossover thresholds in Remark 1,
-and the Descartes spoof identity.
+every displayed decimal in Tables 1–2, all crossover thresholds in Remark 1
+(including T_151 < 10^1500 < T_152), and the Descartes spoof identity.
 """
 import argparse
 from fractions import Fraction
 
 
-def assert_rounded_4(val_pow, exp, rounded_4_num):
-    """Exact zero-float check that val_pow^(1/exp) rounds to rounded_4_num / 10000."""
-    lo = Fraction(2 * rounded_4_num - 1, 20000)
-    hi = Fraction(2 * rounded_4_num + 1, 20000)
+def assert_rounded_dec(val, places, rounded_int):
+    """Exact zero-float check that rational `val` rounds to `rounded_int / 10^places`."""
+    scale = 10 ** places
+    lo = Fraction(2 * rounded_int - 1, 2 * scale)
+    hi = Fraction(2 * rounded_int + 1, 2 * scale)
+    assert lo < Fraction(val) < hi, f"Decimal rounding failed: {val} vs {rounded_int / scale}"
+
+
+def assert_rounded_root(val_pow, exp, places, rounded_int):
+    """Exact zero-float check that `val_pow^(1/exp)` rounds to `rounded_int / 10^places`."""
+    scale = 10 ** places
+    lo = Fraction(2 * rounded_int - 1, 2 * scale)
+    hi = Fraction(2 * rounded_int + 1, 2 * scale)
     assert lo ** exp < Fraction(val_pow) < hi ** exp, (
-        f"Rounding check failed for {val_pow}^(1/{exp}) vs {rounded_4_num / 10000:.4f}"
+        f"Root rounding failed for {val_pow}^(1/{exp}) vs {rounded_int / scale}"
     )
 
 
 def check_acquaah_konyagin_samples():
-    """Verify the c >= 1 odd-u deduction on 7 sample odd primes and exponents 1 <= s <= 6."""
+    """Verify the s >= 1 odd-u deduction on 7 sample odd primes and exponents 1 <= s <= 6."""
     for p in [3, 5, 7, 11, 13, 17, 19]:
         for s in range(1, 7):
             ps = p ** s
@@ -41,32 +50,46 @@ def check_acquaah_konyagin_samples():
     print("[PASS] Check 1: Acquaah-Konyagin odd-u step verified on 7 sample primes (1 <= s <= 6).")
 
 
-def check_theorem1_p2():
-    """Verify Theorem 1.1 constants, decimal bracket, and crossover vs Zelinsky (2N)^(1/5)."""
+def check_table1_and_theorem1():
+    """Verify all Table 1 decimals, Theorem 1.1 constants, and exact P_2 crossover."""
+    # Exact 5-decimal exponent column in Table 1:
+    table1_exps = [
+        (Fraction(1, 5), 20000),
+        (Fraction(4, 21), 19048),
+        (Fraction(1, 2), 50000),
+        (Fraction(12, 25), 48000),
+        (Fraction(1, 6), 16667),
+        (Fraction(2, 13), 15385),
+        (Fraction(1, 8), 12500),
+        (Fraction(2, 17), 11765),
+    ]
+    for frac, r5 in table1_exps:
+        if frac.denominator in (2, 5, 8, 25):
+            assert frac == Fraction(r5, 100000)
+        else:
+            assert_rounded_dec(frac, 5, r5)
+
     C1 = 24576
     assert C1 == 1536 * 16
     assert C1 < 2 ** 21
-    # Exact zero-float proof: 1.6183 < C1^(1/21) < 1.6184 < 1.62
     assert Fraction(16183, 10000) ** 21 < Fraction(C1) < Fraction(16184, 10000) ** 21
     assert Fraction(C1) < Fraction(162, 100) ** 21
-    # Branch constants:
-    assert 8 < C1 and 1 < C1 and 128 < C1 ** 2
-    assert 96 ** 2 == 9216 < C1
-    assert 24 ** 2 == 576 < C1
-    # Exact crossover vs (2N)^(1/5): N > 24576^5 / 2^21 in (4.27e15, 4.28e15)
+
+    # Exact P_2 crossover vs (2N)^(1/5): 24576^5 / 2^21 = 4,274,901,208,793,088 (rounds to 4.27e15)
     cross_p2 = Fraction(C1 ** 5, 2 ** 21)
-    assert Fraction(427, 100) * 10**15 < cross_p2 < Fraction(428, 100) * 10**15
-    print("[PASS] Check 2: Theorem 1.1 constants, bracket (1.6183..1.6184 < 1.62), and crossover (~4.28e15) verified.")
+    assert cross_p2.denominator == 1 and int(cross_p2) == 4274901208793088
+    assert_rounded_dec(cross_p2 / 10**15, 2, 427)
+    print("[PASS] Check 2: Table 1 decimals, Theorem 1.1 bracket (< 1.62), and exact P_2 crossover (4.27e15) verified.")
 
 
 def check_theorem2_table2():
-    """Verify all 8 branches of Table 2 (exponents, K <= 4^a, K^25 <= C_2^a, and 4-decimal K^(1/a))."""
-    C2 = Fraction((1536 ** 3) * (3 ** 13), 2)
-    assert C2.denominator == 1
-    assert int(C2) == 2888816545234944
-    assert 4 ** 25 < C2 < 5 ** 25
-    assert Fraction(41536, 10000) ** 25 < C2 < Fraction(41537, 10000) ** 25
-    assert C2 < Fraction(416, 100) ** 25
+    """Verify all 8 rows of Table 2 (exact 5-decimal b/a, 4-decimal K^(1/a), Lean checks, and P_1*P_2 crossover)."""
+    C2 = (2 ** 11) * 3 * (1536 ** 3)
+    assert C2 == 22265110462464
+    assert 10 ** 25 <= (3 ** 25) * C2
+    assert C2 < 4 ** 25
+    assert Fraction(34190, 10000) ** 25 < C2 < Fraction(34191, 10000) ** 25
+    assert C2 < Fraction(342, 100) ** 25
 
     # Algebraic identities for Table 2 entries:
     assert (3 ** 8) * (2 ** 3) == 52488
@@ -77,34 +100,41 @@ def check_theorem2_table2():
     assert (4 ** 2) * 24 == 384
     assert 96 ** 2 == 9216
 
-    # Exact 8 rows of Table 2: (name, a, b, K, rounded_4_num_for_K^(1/a))
+    # Exact 8 rows of Table 2: (name, a, b, b/a_5dec, K, K^(1/a)_4dec)
     table2 = [
-        ("a_P >= 4 or a_Q >= 4", 24, 11, 52488, 15728),
-        ("Subcases 1a, 3a, 3b, 3c(i)", 12, 5, 32, 13348),
-        ("Subcase 1b", 21, 8, 256 * (1536 ** 2), 26191),
-        ("Subcase 2a (bottleneck)", 25, 12, int(C2), 41536),
-        ("Subcase 2b (s = 0)", 12, 5, 72, 14282),
-        ("Subcase 2b (s = 1)", 39, 17, (393216 ** 3) * 243, 31012),
-        ("Subcase 2b (s = 2)", 15, 7, (384 ** 3) * 3, 35373),
-        ("Subcase 3c(ii)", 11, 4, 9216, 22930),
+        ("a_P >= 4 or a_Q >= 4", 24, 11, 45833, 52488, 15728),
+        ("Subcases 1a, 3a, 3b, 3c(i)", 12, 5, 41667, 32, 13348),
+        ("Subcase 1b", 21, 8, 38095, 256 * (1536 ** 2), 26191),
+        ("Subcase 2a (bottleneck)", 25, 12, 48000, C2, 34190),
+        ("Subcase 2b (s = 0)", 12, 5, 41667, 72, 14282),
+        ("Subcase 2b (s = 1)", 39, 17, 43590, (393216 ** 3) * 243, 31012),
+        ("Subcase 2b (s = 2)", 15, 7, 46667, (384 ** 3) * 3, 35373),
+        ("Subcase 3c(ii)", 11, 4, 36364, 9216, 22930),
     ]
     assert len(table2) == 8
 
-    for name, a, b, K, r4 in table2:
+    for name, a, b, ba5, K, r4 in table2:
         assert Fraction(b, a) <= Fraction(12, 25), f"Exponent failed for {name}"
-        assert Fraction(K) ** 25 <= C2 ** a, f"Sharp constant failed for {name}"
-        if name != "Subcase 2a (bottleneck)":
-            assert K <= 4 ** a, f"K <= 4^a failed for {name}"
-        assert_rounded_4(K, a, r4)
+        if a == 25:
+            assert Fraction(b, a) == Fraction(ba5, 100000)
+        else:
+            assert_rounded_dec(Fraction(b, a), 5, ba5)
+        assert_rounded_root(K, a, 4, r4)
+        if name == "Subcase 2a (bottleneck)":
+            assert K == C2
+        elif name == "Subcase 2b (s = 2)":
+            assert (K ** 5) < 45 * (C2 ** 3)
+        else:
+            assert (3 ** a) * K <= 10 ** a, f"3^a * K <= 10^a failed for {name}"
 
-    # Exact crossover vs Zelinsky 6^(1/4) * N^(1/2): N^2 > C2^4 / 6^25 => N in (1.56e21, 1.57e21)
-    cross_sq = Fraction(int(C2) ** 4, 6 ** 25)
-    assert (Fraction(156, 100) * 10**21) ** 2 < cross_sq < (Fraction(157, 100) * 10**21) ** 2
-    print("[PASS] Check 3: All 8 rows of Table 2 (exponents, K <= 4^a, exact 4-decimal K^(1/a)) and crossover (~1.57e21) verified.")
+    # Exact crossover vs Zelinsky 6^(1/4) * N^(1/2): N^2 > C2^4 / 6^25 (rounds to 9.30e16)
+    cross_sq = Fraction(C2 ** 4, 6 ** 25)
+    assert_rounded_root(cross_sq / (10**16)**2, 2, 2, 930)
+    print("[PASS] Check 3: All 8 rows of Table 2 (5-dec b/a, 4-dec K^(1/a), Lean checks) and P_1*P_2 crossover (9.30e16) verified.")
 
 
 def check_theorem3_pj():
-    """Verify Theorem 1.3 for 3 <= j < 500, decimal brackets for j = 3, 4, and crossovers."""
+    """Verify Theorem 1.3 for 3 <= j < 500, decimal brackets for j = 3, 4, and crossovers T_j."""
     for j in range(3, 500):
         C = 16 * j * (j + 1)
         assert C < 2 ** (4 * j + 1)
@@ -115,12 +145,18 @@ def check_theorem3_pj():
     # j = 4: 1.4039 < 320^(1/17) < 1.4040 < 1.41
     assert Fraction(14039, 10000) ** 17 < 320 < Fraction(14040, 10000) ** 17
     assert 320 < Fraction(141, 100) ** 17
-    # Crossovers vs BVZ (2N)^(1/(2j)):
-    cross_p3 = Fraction(192 ** 6, 2 ** 13)
-    assert Fraction(611, 100) * 10**9 < cross_p3 < Fraction(612, 100) * 10**9
-    cross_p9 = Fraction((16 * 9 * 10) ** 18, 2 ** 37)
-    assert Fraction(51, 10) * 10**45 < cross_p9 < Fraction(52, 10) * 10**45
-    print("[PASS] Check 4: Theorem 1.3 verified for 3 <= j < 500, j=3 (< 1.50, crossover ~6.12e9), j=4 (< 1.41), j=9 (crossover ~5.2e45).")
+
+    # Exact crossover T_j = (16*j*(j+1))^(2j) / 2^(4j+1) = (4*j*(j+1))^(2j) / 2:
+    def T(j):
+        val = Fraction((4 * j * (j + 1)) ** (2 * j), 2)
+        assert val == Fraction((16 * j * (j + 1)) ** (2 * j), 2 ** (4 * j + 1))
+        return val
+
+    assert_rounded_dec(T(3) / 10**9, 2, 612)
+    assert T(151) < 10 ** 1500 < T(152)
+    assert_rounded_dec(T(151) / 10**1498, 2, 308)
+    assert_rounded_dec(T(152) / 10**1510, 2, 142)
+    print("[PASS] Check 4: Theorem 1.3 verified (3 <= j < 500, T_3=6.12e9, T_151=3.08e1498 < 10^1500 < T_152=1.42e1510).")
 
 
 def check_descartes_spoof():
@@ -154,8 +190,8 @@ def check_small_prime_edge_cases():
 def run_self_test():
     """Adversarial self-tests ensuring overly tight/false bounds are rejected."""
     assert not (Fraction(24576) < Fraction(1618, 1000) ** 21)
-    C2 = Fraction((1536 ** 3) * (3 ** 13), 2)
-    assert not (C2 < Fraction(415, 100) ** 25)
+    C2 = (2 ** 11) * 3 * (1536 ** 3)
+    assert not (C2 < Fraction(3419, 1000) ** 25)
     assert not (16 * 1 * 2 < 2 ** 5)
     # Zelinsky Lemma 1 requires p odd: p = 4, q = 7 gives 7 | 4^2+4+1 = 21 and 4 | 7+1
     assert (4 ** 2 + 4 + 1) % 7 == 0 and (7 + 1) % 4 == 0
@@ -168,7 +204,7 @@ def main():
     args = parser.parse_args()
 
     check_acquaah_konyagin_samples()
-    check_theorem1_p2()
+    check_table1_and_theorem1()
     check_theorem2_table2()
     check_theorem3_pj()
     check_descartes_spoof()

@@ -43,10 +43,10 @@
 Let $N = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k}$ ($p_1 < p_2 < \dots < p_k$) be an odd perfect number, and let $P_j(N) := p_{k-j+1}$ denote its $j$-th largest prime factor. Zelinsky~(2019) proved $P_2(N) < (2N)^{1/5}$ and $P_1(N) P_2(N) < 6^{1/4} N^{1/2}$, and Bibby, Vyncke, and Zelinsky~(2021) proved $P_j(N) < (2N)^{1/(2j)}$ for every $1 \le j \le \omega(N)$ (in particular, $P_3(N) < (2N)^{1/6}$). By combining divisor-sum valuation cancellation with multi-step abundancy-gap bounds on the residual cofactor, we establish elementary power-saving improvements on all of these exponents for $j \ge 2$:
 \begin{align*}
   P_2(N)^{21} &< 24{,}576\, N^4 & &\Longrightarrow & P_2(N) &< 1.62\, N^{4/21}, \\
-  \bigl(P_1(N) P_2(N)\bigr)^{25} &< \tfrac{1536^3 \cdot 3^{13}}{2}\, N^{12} & &\Longrightarrow & P_1(N) P_2(N) &< 4.16\, N^{12/25}, \\
+  \bigl(P_1(N) P_2(N)\bigr)^{25} &< 2^{11} \cdot 3 \cdot 1536^3\, N^{12} & &\Longrightarrow & P_1(N) P_2(N) &< 3.42\, N^{12/25}, \\
   P_j(N)^{4j+1} &< 16 j (j + 1)\, N^2 < 2^{4j+1}\, N^2 & &\Longrightarrow & P_j(N) &< 2\, N^{2/(4j+1)},
 \end{align*}
-the last holding for all $3 \le j < \omega(N)$. Thus the exponents improve $1/5$ by $1/105$, $1/2$ by $1/50$, and $1/(2j)$ by $1/(2j(4j+1))$; in particular, $P_3(N)^{13} < 192\, N^2$ ($P_3(N) < 1.50\, N^{2/13}$) and $P_4(N)^{17} < 320\, N^2$ ($P_4(N) < 1.41\, N^{2/17}$). The proof requires no computational lower bounds on small prime factors, and all three main theorems (including Euler's theorem, $\omega(N) \ge 3$, the Acquaah--Konyagin bound $P_1(N)^3 < 3N$, and the exact sharp integer constants above) are formally verified end-to-end in Lean~4.
+the last holding for all $3 \le j < \omega(N)$. Thus the exponents improve $1/5$ by $1/105$, $1/2$ by $1/50$, and $1/(2j)$ by $1/(2j(4j+1))$; in particular, $P_3(N)^{13} < 192\, N^2$ ($P_3(N) < 1.50\, N^{2/13}$) and $P_4(N)^{17} < 320\, N^2$ ($P_4(N) < 1.41\, N^{2/17}$). The proof requires no computational lower bounds on small prime factors, and all three main theorems (including Euler's theorem, $\omega(N) \ge 3$, the Acquaah--Konyagin bound $P_1(N)^3 < 3N$, and the exact integer constants above) are formally verified end-to-end in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -85,9 +85,9 @@ Consequently, $P_2(N) < 1.62\, N^{4/21} = 1.62\, N^{1/5 - 1/105}$ (more sharply,
 \begin{theorem}[Product of the two largest prime factors]\label{thm:p1p2}
 For every odd perfect number $N$,
 \begin{equation}\label{eq:thm_p1p2}
-  \bigl(P_1(N) P_2(N)\bigr)^{25} < \frac{1536^3 \cdot 3^{13}}{2}\, N^{12} < 5^{25}\, N^{12}.
+  \bigl(P_1(N) P_2(N)\bigr)^{25} < 2^{11} \cdot 3 \cdot 1536^3\, N^{12} < 4^{25}\, N^{12}.
 \end{equation}
-Consequently, $P_1(N) P_2(N) < 4.16\, N^{12/25} = 4.16\, N^{1/2 - 1/50}$ (more sharply, $(\frac{1536^3 \cdot 3^{13}}{2})^{1/25} < 4.1537$).
+Consequently, $P_1(N) P_2(N) < 3.42\, N^{12/25} = 3.42\, N^{1/2 - 1/50}$ (with $(2^{11} \cdot 3 \cdot 1536^3)^{1/25} = 3.4190\ldots$).
 \end{theorem}
 
 \begin{theorem}[Third-largest and general $j$-th largest prime factors]\label{thm:pj}
@@ -122,7 +122,7 @@ $P_2(N)$ & Zelinsky (2019)~\cite{Zelinsky2019} & $(2N)^{1/5}$ & $1/5$ & $0.20000
 $P_2(N)$ & \textbf{Theorem~\ref{thm:p2}} & $\mathbf{1.62\, N^{4/21}}$ & $\mathbf{4/21}$ & $\mathbf{0.19048}$ & $\mathbf{-1/105}$ \\
 \midrule
 $P_1(N) P_2(N)$ & Zelinsky (2019)~\cite{Zelinsky2019} & $6^{1/4} N^{1/2}$ & $1/2$ & $0.50000$ & — \\
-$P_1(N) P_2(N)$ & \textbf{Theorem~\ref{thm:p1p2}} & $\mathbf{4.16\, N^{12/25}}$ & $\mathbf{12/25}$ & $\mathbf{0.48000}$ & $\mathbf{-1/50}$ \\
+$P_1(N) P_2(N)$ & \textbf{Theorem~\ref{thm:p1p2}} & $\mathbf{3.42\, N^{12/25}}$ & $\mathbf{12/25}$ & $\mathbf{0.48000}$ & $\mathbf{-1/50}$ \\
 \midrule
 $P_3(N)$ & Bibby--Vyncke--Zelinsky~\cite[Thm.~2]{BibbyVynckeZelinsky2021} & $(2N)^{1/6}$ & $1/6$ & $0.16667$ & — \\
 $P_3(N)$ & \textbf{Theorem~\ref{thm:pj} ($j=3$)} & $\mathbf{1.50\, N^{2/13}}$ & $\mathbf{2/13}$ & $\mathbf{0.15385}$ & $\mathbf{-1/78}$ \\
@@ -135,13 +135,13 @@ $P_j(N)$ ($3 \le j < \omega(N)$) & \textbf{Theorem~\ref{thm:pj} (general $j$)} &
 \end{table}
 
 \begin{remark}[Numerical crossover]\label{rem:crossover}
-Because Theorems~\ref{thm:p2}--\ref{thm:pj} carry larger multiplicative constants than the prior bounds, they are numerically sharper once $N$ exceeds the crossover thresholds
+Because Theorems~\ref{thm:p2}--\ref{thm:pj} carry larger multiplicative constants than the prior bounds, they give strictly smaller numerical upper bounds once $N$ exceeds the crossover thresholds
 \begin{gather*}
-  N > \frac{24{,}576^5}{2^{21}} \approx 4.28 \times 10^{15} \quad (P_2), \qquad
-  N > \sqrt{\frac{C_2^4}{6^{25}}} \approx 1.57 \times 10^{21} \quad (P_1 P_2), \\
-  N > \frac{192^6}{2^{13}} \approx 6.12 \times 10^{9} \quad (P_3),
+  N > \frac{24{,}576^5}{2^{21}} \approx 4.27 \times 10^{15} \quad (P_2), \qquad
+  N > \sqrt{\frac{C_2^4}{6^{25}}} \approx 9.30 \times 10^{16} \quad (P_1 P_2), \\
+  N > T_j := \frac{\bigl(16 j(j + 1)\bigr)^{2j}}{2^{4j + 1}} = \frac{\bigl(4 j(j + 1)\bigr)^{2j}}{2} \quad (P_j,\; 3 \le j < \omega(N)),
 \end{gather*}
-where $C_2 := \frac{1536^3 \cdot 3^{13}}{2}$, and similarly $N > (16 j(j+1))^{2j} / 2^{4j+1}$ for general $j$ (e.g., $N > 5.2 \times 10^{45}$ at $j = 9$). Every odd perfect number satisfies $N > 10^{1500}$ by Ochem and Rao~\cite{OchemRao2012}, so Theorems~\ref{thm:p2}--\ref{thm:pj} are strictly sharper for every odd perfect number.
+where $C_2 := 2^{11} \cdot 3 \cdot 1536^3$ (the exact $P_2$ crossover is $4{,}274{,}901{,}208{,}793{,}088$). For Theorem~\ref{thm:pj}, $T_3 \approx 6.12 \times 10^{9}$ and $T_j$ increases with $j$, satisfying $T_{151} \approx 3.08 \times 10^{1498} < 10^{1500} < 1.42 \times 10^{1510} \approx T_{152}$. Since every odd perfect number satisfies $N > 10^{1500}$ by Ochem and Rao~\cite{OchemRao2012}, Theorems~\ref{thm:p2} and~\ref{thm:p1p2}, as well as Theorem~\ref{thm:pj} for every admissible rank $3 \le j \le 151$, are strictly smaller numerically for every odd perfect number; for larger ranks $j \ge 152$, Theorem~\ref{thm:pj} still improves the exponent for every $3 \le j < \omega(N)$ and improves the numerical bound whenever $N > T_j$.
 \end{remark}
 
 \subsection{Methodological overview and the essential role of primality}
@@ -392,7 +392,7 @@ Here $2 M P^2 Q^2 = \sigma(M)(P^2 + P + 1)(Q^2 + Q + 1)$. Since $P^2 + P + 1$ an
   \]
   giving $Q^{21} < 24{,}576\, N^4$.
 
-  \item \emph{Subcase 3c(ii): $Q^2 \mid (P^2 + P + 1)$.} (While Bibby, Vyncke, and Zelinsky~\cite[Lemma~6]{BibbyVynckeZelinsky2021} rule out this subcase directly, our 1-step gap disposes of it in a few self-contained lines.) Write $P^2 + P + 1 = u' Q^2$. Canceling $P Q^2$ gives $\sigma(M) u' u = 2 P M$, so $2 P \mid \sigma(M)$; write $\sigma(M) = 2 v P$. Then $M = u u' v$ and
+  \item \emph{Subcase 3c(ii): $Q^2 \mid (P^2 + P + 1)$.} (While Bibby, Vyncke, and Zelinsky~\cite[Lemma~6]{BibbyVynckeZelinsky2021} rule out this subcase directly, our 1-step gap handles it in a few self-contained lines.) Write $P^2 + P + 1 = u' Q^2$. Canceling $P Q^2$ gives $\sigma(M) u' u = 2 P M$, so $2 P \mid \sigma(M)$; write $\sigma(M) = 2 v P$. Then $M = u u' v$ and
   \begin{equation}\label{eq:3cii_core}
     N = P^2 Q^2 u u' v = P (Q^2 + Q + 1)(P^2 + P + 1) v > P^3 Q^2 v > v Q^5.
   \end{equation}
@@ -409,11 +409,11 @@ This exhausts all cases and completes the proof of Theorem~\ref{thm:p2}. \qed
 
 Set
 \[
-  C_2 := \frac{1536^3 \cdot 3^{13}}{2} = 2{,}888{,}816{,}545{,}234{,}944.
+  C_2 := 2^{11} \cdot 3 \cdot 1536^3 = 22{,}265{,}110{,}462{,}464.
 \]
-Note that $4^{25} = 1{,}125{,}899{,}906{,}842{,}624 < C_2 < 5^{25}$. We verify $(PQ)^{25} < C_2 N^{12}$ in every branch of Section~\ref{sec:p2}, invoking Lemma~\ref{lem:ak} ($P^3 < 3N$) where needed. Observe that whenever $(PQ)^a < K N^b$ with $b/a \le 12/25$ and $K \le 4^a$, raising to the $25$-th power gives
+Note that $(10/3)^{25} < C_2 < 4^{25}$ (specifically, $10^{25} < 3^{25} C_2$ and $C_2^{1/25} = 3.4190\ldots < 3.42$). We verify $(PQ)^{25} < C_2 N^{12}$ in every branch of Section~\ref{sec:p2}, invoking Lemma~\ref{lem:ak} ($P^3 < 3N$) where needed. Observe that whenever $(PQ)^a < K N^b$ with $b/a \le 12/25$ and $3^a K \le 10^a$, raising to the $25$-th power gives
 \[
-  \bigl((PQ)^{25}\bigr)^a = \bigl((PQ)^a\bigr)^{25} < K^{25} N^{25 b} \le (4^{25})^a N^{12 a} < \bigl(C_2 N^{12}\bigr)^a
+  3^{25 a} \bigl((PQ)^{25}\bigr)^a = \bigl(3^a (PQ)^a\bigr)^{25} < (3^a K)^{25} N^{25 b} \le 10^{25 a} N^{12 a} \le 3^{25 a} \bigl(C_2 N^{12}\bigr)^a
 \]
 for all $N \ge 1$, whence $(PQ)^{25} < C_2 N^{12}$.
 
@@ -434,14 +434,15 @@ for all $N \ge 1$, whence $(PQ)^{25} < C_2 N^{12}$.
 \]
 so $(PQ)^{21} < 256 \cdot 1536^2 N^8$.
 
-\item \emph{Subcase~2a (bottleneck):} By~\eqref{eq:2a_core} and Lemma~\ref{lem:gap2}, $Q^4 P v < 2N$ and $Q < 1536 v^4$. Moreover, since $P \mid (Q^2 + Q + 1)$ and $Q \ge 3$, we have $2 P \le 2(Q^2 + Q + 1) < 3 Q^2$ (already $26 < 27$ at $Q = 3$). Therefore
-\begin{align*}
-  (2^{13} Q^{26} v^{12})(PQ)^{25}
-  &= (Q^4 P v)^{12} \cdot Q^3 \cdot (2 P)^{13} \\
-  &< (2N)^{12} \cdot (1536 v^4)^3 \cdot (3 Q^2)^{13}
-   = (2^{13} Q^{26} v^{12}) \cdot C_2 N^{12},
-\end{align*}
-and canceling $2^{13} Q^{26} v^{12}$ gives $(PQ)^{25} < C_2 N^{12}$.
+\item \emph{Subcase~2a (bottleneck):} Since $P \mid (Q^2 + Q + 1)$, we have $Q^2 + Q + 1 \ge P$ and $2 P \le 2(Q^2 + Q + 1) < 3 Q^2$ (already $26 < 27$ at $Q = 3$). Substituting $Q^2 + Q + 1 \ge P$ and $P + 1 > P$ into~\eqref{eq:2a_core} yields
+\[
+  v (PQ)^2 = Q^2 P v P < Q^2 (Q^2 + Q + 1) v (P + 1) = 2N.
+\]
+Meanwhile, $Q < 1536 v^4$ (by Lemma~\ref{lem:gap2}) implies $2(PQ) < 3 Q^3 < 3 \cdot 1536^3 v^{12}$. Multiplying $2(PQ) < 3 \cdot 1536^3 v^{12}$ by $\bigl(v (PQ)^2\bigr)^{12} < (2N)^{12}$ gives
+\[
+  2 v^{12} (PQ)^{25} < \bigl(3 \cdot 1536^3 v^{12}\bigr)(2^{12} N^{12}) = 2 v^{12} \cdot C_2 N^{12},
+\]
+and canceling $2 v^{12}$ yields $(PQ)^{25} < C_2 N^{12}$.
 
 \item \emph{Subcase~2b ($s = 0$):} By~\eqref{eq:2b0_core} and Lemma~\ref{lem:ak}, $P^2 Q^4 < 2N$ and $P^3 < 3N$, so
 \[
@@ -458,7 +459,11 @@ so $(PQ)^{39} < 393{,}216^3 \cdot 243\, N^{17}$.
 \[
   Q^3 (PQ)^{15} = \bigl((PQ)^4 Q\bigr)^3 P^3 Q^3 < (384 N^2)^3 (3N) Q^3,
 \]
-so $(PQ)^{15} < 384^3 \cdot 3\, N^7$.
+so $(PQ)^{15} < 384^3 \cdot 3\, N^7$. Since $Q \ge 3$, $P \ge 5$, and $M \ge 1$, we have $N = M P Q^2 \ge 45$, and direct arithmetic gives $(384^3 \cdot 3)^5 < 45\, C_2^3$; hence
+\[
+  \bigl((PQ)^{25}\bigr)^3 = \bigl((PQ)^{15}\bigr)^5 < (384^3 \cdot 3)^5 N^{35} < (45\, C_2^3) N^{35} \le C_2^3 N^{36} = (C_2 N^{12})^3,
+\]
+so $(PQ)^{25} < C_2 N^{12}$.
 
 \item \emph{Subcase~3c(ii):} By~\eqref{eq:3cii_core}--\eqref{eq:3cii_gap}, $P^3 Q^2 v < N$, $Q < 96 v^2$, and $Q < P$. Multiplying gives
 \[
@@ -467,26 +472,26 @@ so $(PQ)^{15} < 384^3 \cdot 3\, N^7$.
 so $(PQ)^{11} < 9216 N^4$.
 \end{enumerate}
 
-Table~\ref{tab:p1p2_branches} displays the exponent and constant comparison across all eight branches (with $K \le 4^a$ checked directly in Lean~4 for all seven non-bottleneck branches and every rounded $K^{1/a}$ entry verified in exact rational arithmetic by \path{src/verify_second_largest.py}). This completes the proof of Theorem~\ref{thm:p1p2}. \qed
+Table~\ref{tab:p1p2_branches} displays the exponent and constant comparison across all eight branches (with $3^a K \le 10^a$ checked directly in Lean~4 for six branches, $(384^3 \cdot 3)^5 < 45\, C_2^3$ for Subcase~2b ($s = 2$), and every displayed decimal verified in exact rational arithmetic by \path{src/verify_second_largest.py}). This completes the proof of Theorem~\ref{thm:p1p2}. \qed
 
 \begin{table}[ht]
 \centering
-\caption{Branch-by-branch verification of Theorem~\ref{thm:p1p2}: $(PQ)^a < K N^b$ implies $(PQ)^{25} < C_2 N^{12}$ for all $N \ge 1$.}
+\caption{Branch-by-branch verification of Theorem~\ref{thm:p1p2}: $(PQ)^a < K N^b$ implies $(PQ)^{25} < C_2 N^{12}$ ($C_2 = 2^{11}\cdot 3\cdot 1536^3$, valid for all $N \ge 45$, and for all $N \ge 1$ outside Subcase~2b ($s=2$)).}
 \label{tab:p1p2_branches}
 \footnotesize
-\setlength{\tabcolsep}{2.6pt}
+\setlength{\tabcolsep}{2.0pt}
 \begin{tabular}{@{}llrrcl@{}}
 \toprule
-Branch & Bound $(PQ)^a < K N^b$ & $b/a$ & $K^{1/a}$ & $K \le 4^a$ & Notes \\
+Branch & Bound $(PQ)^a < K N^b$ & $b/a$ & $K^{1/a}$ & Check & Notes \\
 \midrule
-$a_P \ge 4$ or $a_Q \ge 4$ & $(PQ)^{24} < 52{,}488\, N^{11}$ & $0.45833$ & $1.5728$ & yes & uses $P^3 < 3N$ \\
-Subcases 1a, 3a, 3b, 3c(i) & $(PQ)^{12} < 32\, N^5$ & $0.41667$ & $1.3348$ & yes & $P^4, Q^6 < 2N$ \\
-Subcase 1b & $(PQ)^{21} < 256 \cdot 1536^2 N^8$ & $0.38095$ & $2.6191$ & yes & 2-step gap \\
-\textbf{Subcase 2a (bottleneck)} & $\mathbf{(PQ)^{25} < C_2 N^{12}}$ & $\mathbf{0.48000}$ & $\mathbf{4.1536}$ & \textbf{exact} & $2P < 3Q^2$, 2-step gap \\
-Subcase 2b ($s = 0$) & $(PQ)^{12} < 72\, N^5$ & $0.41667$ & $1.4282$ & yes & uses $P^3 < 3N$ \\
-Subcase 2b ($s = 1$) & $(PQ)^{39} < 393{,}216^3 \cdot 243\, N^{17}$ & $0.43590$ & $3.1012$ & yes & 2-step gap + $P^3 < 3N$ \\
-Subcase 2b ($s = 2$) & $(PQ)^{15} < 384^3 \cdot 3\, N^7$ & $0.46667$ & $3.5373$ & yes & 1-step gap + $P^3 < 3N$ \\
-Subcase 3c(ii) & $(PQ)^{11} < 9216\, N^4$ & $0.36364$ & $2.2930$ & yes & 1-step gap \\
+$a_P \ge 4$ or $a_Q \ge 4$ & $(PQ)^{24} < 52{,}488\, N^{11}$ & $0.45833$ & $1.5728$ & $3^a K \le 10^a$ & uses $P^3 < 3N$ \\
+Subcases 1a, 3a, 3b, 3c(i) & $(PQ)^{12} < 32\, N^5$ & $0.41667$ & $1.3348$ & $3^a K \le 10^a$ & $P^4, Q^6 < 2N$ \\
+Subcase 1b & $(PQ)^{21} < 256 \cdot 1536^2 N^8$ & $0.38095$ & $2.6191$ & $3^a K \le 10^a$ & 2-step gap \\
+\textbf{Subcase 2a (bottleneck)} & $\mathbf{(PQ)^{25} < C_2 N^{12}}$ & $\mathbf{0.48000}$ & $\mathbf{3.4190}$ & \textbf{exact} & 2-step gap, $2P < 3Q^2$ \\
+Subcase 2b ($s = 0$) & $(PQ)^{12} < 72\, N^5$ & $0.41667$ & $1.4282$ & $3^a K \le 10^a$ & uses $P^3 < 3N$ \\
+Subcase 2b ($s = 1$) & $(PQ)^{39} < 393{,}216^3 \cdot 243\, N^{17}$ & $0.43590$ & $3.1012$ & $3^a K \le 10^a$ & 2-step gap + $P^3 < 3N$ \\
+Subcase 2b ($s = 2$) & $(PQ)^{15} < 384^3 \cdot 3\, N^7$ & $0.46667$ & $3.5373$ & $N \ge 45$ & 1-step gap + $P^3 < 3N$ \\
+Subcase 3c(ii) & $(PQ)^{11} < 9216\, N^4$ & $0.36364$ & $2.2930$ & $3^a K \le 10^a$ & 1-step gap \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -526,7 +531,7 @@ Specializing to $j = 3$ ($192 < 1.50^{13}$) and $j = 4$ ($320 < 1.41^{17}$) yiel
 
 \section{Formal verification in Lean~4}\label{sec:formal}
 
-Theorems~\ref{thm:p2}--\ref{thm:pj} are formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external library dependencies) across two modules in \path{lean/}: \path{SecondLargestPrime.lean} ($2{,}800$ lines) and \path{Unconditional.lean} ($1{,}146$ lines), accompanied by a machine-enforced axiom audit (\path{lean/AxiomAudit.lean}).
+Theorems~\ref{thm:p2}--\ref{thm:pj} are formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external library dependencies) across two modules in \path{lean/}: \path{SecondLargestPrime.lean} ($2{,}846$ lines) and \path{Unconditional.lean} ($1{,}147$ lines), accompanied by a machine-enforced axiom audit (\path{lean/AxiomAudit.lean}).
 
 Starting from literal arithmetic definitions of primality (\path{IsPrime}), the divisor sum $\sigma(n)$ (\path{sigma}), odd perfect numbers (\path{IsOddPerfect}), sorted prime factors (\path{primeFactors}), $\omega(n)$ (\path{omega}), and the $j$-th largest prime factor $P_j(n)$ (\path{kthLargestPrime}), the two modules prove from scratch:
 \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
@@ -536,16 +541,16 @@ Starting from literal arithmetic definitions of primality (\path{IsPrime}), the 
 \item \emph{Main theorems (taking only \path{hperf : IsOddPerfect N}, plus $3 \le j < \omega(N)$ for Theorem~\ref{thm:pj}):}
   \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
   \item \path{theorem_1_1_second_largest_prime}: $P_2(N)^{21} < 24{,}576\, N^4$;
-  \item \path{theorem_1_2_top_two_product}: $(P_1(N) P_2(N))^{25} < C_2 N^{12}$ with the exact sharp integer constant \path{C2_sharp = 2888816545234944} (\path{C2_sharp_eq}: $2 C_2 = 1536^3 \cdot 3^{13}$);
-  \item \path{theorem_1_3_jth_largest_prime}: $P_j(N)^{4j+1} < 16 j(j+1) N^2 < 2^{4j+1} N^2$, with specializations \path{theorem_1_3_third_largest} ($P_3(N)^{13} < 192 N^2$) and \path{theorem_1_3_fourth_largest} ($P_4(N)^{17} < 320 N^2$).
+  \item \path{theorem_1_2_top_two_product}: $(P_1(N) P_2(N))^{25} < C_2 N^{12}$ with the integer constant \path{C2_sharp = 22265110462464} (\path{C2_sharp_eq}: $C_2 = 2^{11} \cdot 3 \cdot 1536^3$);
+  \item \path{theorem_1_3_jth_largest_prime}: $P_j(N)^{4j+1} < 16 j(j+1) N^2 < 2^{4j+1} N^2$ for all $3 \le j < \omega(N)$. The named specializations \path{theorem_1_3_third_largest} ($P_3(N)^{13} < 192 N^2$) and \path{theorem_1_3_fourth_largest} ($P_4(N)^{17} < 320 N^2$) take $\omega(N) \ge 4$ and $\omega(N) \ge 5$, respectively, as explicit hypotheses; displays~\eqref{eq:thm_p3}--\eqref{eq:thm_p4} follow upon supplying Sylvester's $\omega(N) \ge 5$~\cite{Sylvester1888}.
   \end{itemize}
 \end{itemize}
 Executing \texttt{lake build} and \texttt{lake env lean AxiomAudit.lean} inside \path{lean/} compiles with no errors or warnings and verifies via \path{Lean.collectAxioms} that all $31$ audited declarations depend strictly on Lean's three standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}—with no \texttt{sorry}, no \path{native_decide}, and no custom axioms.
 
-As a lightweight complement for the numerical brackets reported in the paper, the standalone Python~3 standard-library script \path{src/verify_second_largest.py} checks in exact rational arithmetic (with no floating-point comparisons) the decimal brackets for $24{,}576^{1/21}$, $C_2^{1/25}$, $192^{1/13}$, $320^{1/17}$, every rounded $K^{1/a}$ entry in Table~\ref{tab:p1p2_branches}, the crossover thresholds of Remark~\ref{rem:crossover}, and the Descartes spoof identity.
+As a lightweight complement for the numerical values reported in the paper, the standalone Python~3 standard-library script \path{src/verify_second_largest.py} checks in exact rational arithmetic (with no floating-point comparisons) the decimal brackets for $24{,}576^{1/21}$, $C_2^{1/25}$, $192^{1/13}$, $320^{1/17}$, every displayed decimal in Tables~\ref{tab:comparison}--\ref{tab:p1p2_branches}, the crossover thresholds of Remark~\ref{rem:crossover} (including $T_{151} < 10^{1500} < T_{152}$), and the Descartes spoof identity.
 
 \section*{AI-assistance disclosure}
-Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore proof strategies, check case splits, formalize the Lean~4 proof, write the exact-rational decimal checker, audit edge cases, and draft and edit the manuscript. Theorems~\ref{thm:p2}--\ref{thm:pj} (including Euler's theorem, the Acquaah--Konyagin bound, and the exact sharp constant $C_2$) are formally proved end-to-end in Lean~4 (\path{lean/AxiomAudit.lean}), all decimal entries in Tables~\ref{tab:comparison}--\ref{tab:p1p2_branches} are verified in exact rational arithmetic by \path{src/verify_second_largest.py}, external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
+Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore proof strategies, check case splits, formalize the Lean~4 proof, write the exact-rational numerical checker, audit edge cases, and draft and edit the manuscript. Theorems~\ref{thm:p2}--\ref{thm:pj} (including Euler's theorem, the Acquaah--Konyagin bound, and the integer constant $C_2 = 2^{11}\cdot 3\cdot 1536^3$; with~\eqref{eq:thm_p3}--\eqref{eq:thm_p4} modulo Sylvester's cited $\omega(N) \ge 5$) are formally proved end-to-end in Lean~4 (\path{lean/AxiomAudit.lean}), the numerical brackets, table decimals, and crossover thresholds are verified in exact rational arithmetic by \path{src/verify_second_largest.py}, external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
 
 \section*{Data and code availability}
 The Lean~4 formalization (\path{lean/SecondLargestPrime.lean}, \path{lean/Unconditional.lean}), machine-enforced axiom audit (\path{lean/AxiomAudit.lean}), exact-rational checker (\path{src/verify_second_largest.py}), LaTeX source (\path{paper/main.tex}, \path{paper/main.bib}), and GitHub Actions verification workflow (\path{.github/workflows/verify.yml}) are publicly available at \url{https://github.com/batchatco/opn-prime-factors}.
