@@ -1,0 +1,6 @@
+name = "opn-prime-factors"
+version = "1.0.0"
+defaultTargets = ["SecondLargestPrime"]
+
+[[lean_lib]]
+name = "SecondLargestPrime"
