@@ -1118,7 +1118,8 @@ theorem theorem_1_2_top_two_product {N : Nat} (hperf : IsOddPerfect N) :
     (kthLargestPrime N 1 * kthLargestPrime N 2) ^ 25 < C2_sharp * N ^ 12 :=
   (theorems_1_1_and_1_2_unconditional hperf).2
 
-/-- **Unconditional Theorem 1.3 (all `3 ≤ j < ω(N)`):**
+/-- **Legacy Quadratic-Gap Bound (all `3 ≤ j < ω(N)`):**
+    Superseded by the linear-gap Theorem 1.3 (`theorem_1_3_linear_jth_largest_prime` in `TopThreeAndLinear.lean`).
     For every odd perfect number `N` and every integer `j` with `3 ≤ j < ω(N)`,
       `P_j(N)^(4*j + 1) < 16 * j * (j + 1) * N^2`  AND  `P_j(N)^(4*j + 1) < 2^(4*j + 1) * N^2`. -/
 theorem theorem_1_3_jth_largest_prime {N j : Nat} (hperf : IsOddPerfect N)
@@ -1132,13 +1133,15 @@ theorem theorem_1_3_jth_largest_prime {N j : Nat} (hperf : IsOddPerfect N)
     Nat.mul_lt_mul_of_pos_right (coeff_lt_two_pow hj) (Nat.pow_pos hperf.1)
   exact ⟨h1, Nat.lt_trans h1 h2⟩
 
-/-- **Unconditional Specialization (`j = 3`):** `P₃(N)^13 < 192 * N^2` whenever `ω(N) ≥ 4`. -/
+/-- **Legacy Specialization (`j = 3`):** `P₃(N)^13 < 192 * N^2` whenever `ω(N) ≥ 4`
+    (superseded by `TopThreeAndLinear.theorem_1_3_third_largest_linear`: `P₃(N)^7 < 24 * N`). -/
 theorem theorem_1_3_third_largest {N : Nat} (hperf : IsOddPerfect N) (h4 : 4 ≤ omega N) :
     kthLargestPrime N 3 ^ 13 < 192 * N ^ 2 := by
   have := (theorem_1_3_jth_largest_prime hperf (by decide : 3 ≤ 3) (by omega)).1
   simpa using this
 
-/-- **Unconditional Specialization (`j = 4`):** `P₄(N)^17 < 320 * N^2` whenever `ω(N) ≥ 5`. -/
+/-- **Legacy Specialization (`j = 4`):** `P₄(N)^17 < 320 * N^2` whenever `ω(N) ≥ 5`
+    (superseded by `TopThreeAndLinear.theorem_1_3_fourth_largest_linear`: `P₄(N)^9 < 32 * N`). -/
 theorem theorem_1_3_fourth_largest {N : Nat} (hperf : IsOddPerfect N) (h5 : 5 ≤ omega N) :
     kthLargestPrime N 4 ^ 17 < 320 * N ^ 2 := by
   have := (theorem_1_3_jth_largest_prime hperf (by decide : 3 ≤ 4) (by omega)).1

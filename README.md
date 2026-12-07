@@ -24,11 +24,11 @@ For every odd perfect number $N$:
    P_j(N)^{2j + 1} < 8 j\, N \qquad \Longrightarrow \qquad P_j(N) < (8 j N)^{\frac{1}{2j + 1}} < 2\, N^{\frac{1}{2j + 1}} \quad (j \ge 2).
    $$
    In particular (using our Lean-proved $\omega(N) \ge 4$ for $j = 3$, and Sylvester's $\omega(N) \ge 5$ for $j = 4$):
-   - $P_3(N)^7 < 24\, N \implies P_3(N) < 1.58\, N^{1/7} = 1.58\, N^{1/6 - 1/42}$ (unconditional, removing BVZ Theorem 25's exceptional case),
-   - $P_4(N)^9 < 32\, N \implies P_4(N) < 1.47\, N^{1/9} = 1.47\, N^{1/8 - 1/72}$.
+   - $P_3(N)^7 < 24\, N \implies P_3(N) < 1.58\, N^{1/7} = 1.58\, N^{1/6 - 1/42}$ (unconditional, removing BVZ Theorem 25's exceptional case; **Corollary 1.5** further combines our linear congruence step with BVZ Theorem 25 & Proposition 26 to recover $P_3(N)^7 < 2N$ unconditionally, and Steuerwald's theorem supplies the omitted endpoint $P_k(N)^{2k+1} < N$ at $k = \omega(N)$),
+   - $P_4(N)^9 < 32\, N \implies P_4(N) < 1.47\, N^{1/9} = 1.47\, N^{1/8 - 1/72}$ (and Nielsen's $\omega(N) \ge 10$ gives $P_j(N)^{2j+1} < 8jN$ for every $1 \le j \le 9$).
 4. **Theorem 1.4 (Product of the three largest prime factors):**
    $$
-   \bigl(P_1(N) P_2(N) P_3(N)\bigr)^{25} < 5^{25}\, N^{14} \qquad \Longrightarrow \qquad P_1(N) P_2(N) P_3(N) < 5\, N^{14/25} = 5\, N^{3/5 - 1/25}.
+   \bigl(P_1(N) P_2(N) P_3(N)\bigr)^{25} < 5^{25}\, N^{14} \qquad \Longrightarrow \qquad P_1(N) P_2(N) P_3(N) < 4.81\, N^{14/25} < 5\, N^{14/25} = 5\, N^{3/5 - 1/25}.
    $$
 
 | Quantity | Reference | Bound | Exponent | Decimal | Saving |
@@ -60,8 +60,8 @@ opn-prime-factors/
 │   ├── lean-toolchain             # leanprover/lean4:v4.36.0
 │   ├── lakefile.toml              # Zero external dependencies (pure Lean 4 core + Init)
 │   ├── SecondLargestPrime.lean    # Core 2,846-line proof (abundancy gaps, Zelinsky Lemma 1, AK α=1, case splits, C₂)
-│   ├── Unconditional.lean         # 1,147-line end-to-end layer (primeFactors, Euler's theorem, ω≥3, full AK, Theorems 1.1–1.2)
-│   ├── TopThreeAndLinear.lean     # 1,775-line v2 layer (ω≥4, linear-gap P_j^(2j+1) < 8jN, top-three (P₁P₂P₃)^25 < 5^25 N^14)
+│   ├── Unconditional.lean         # 1,150-line end-to-end layer (primeFactors, Euler's theorem, ω≥3, full AK, Theorems 1.1–1.2)
+│   ├── TopThreeAndLinear.lean     # 1,775-line layer (ω≥4, linear-gap P_j^(2j+1) < 8jN, top-three (P₁P₂P₃)^25 < 5^25 N^14)
 │   └── AxiomAudit.lean            # Machine-enforced Lean.collectAxioms audit across all 42 headline declarations
 ├── paper/
 │   ├── Makefile                   # Containerized TeX Live build (podman)
@@ -74,7 +74,7 @@ opn-prime-factors/
 
 ## End-to-End Pure Lean 4 Formalization (`lean/`)
 
-`lean/SecondLargestPrime.lean` (2,846 lines), `lean/Unconditional.lean` (1,147 lines), and `lean/TopThreeAndLinear.lean` (1,775 lines) prove Theorems 1.1–1.4 completely end-to-end in **pure Lean 4 (`v4.36.0`, core + `Init` only — no Mathlib or external libraries)**, starting from literal arithmetic definitions (`IsPrime`, `sigma`, `IsOddPerfect`, `primeFactors`, `omega`, `kthLargestPrime`):
+`lean/SecondLargestPrime.lean` (2,846 lines), `lean/Unconditional.lean` (1,150 lines), and `lean/TopThreeAndLinear.lean` (1,775 lines) prove Theorems 1.1–1.4 completely end-to-end in **pure Lean 4 (`v4.36.0`, core + `Init` only — no Mathlib or external libraries)**, starting from literal arithmetic definitions (`IsPrime`, `sigma`, `IsOddPerfect`, `primeFactors`, `omega`, `kthLargestPrime`):
 
 ```lean
 theorem theorem_1_1_second_largest_prime {N : Nat} (hperf : IsOddPerfect N) :

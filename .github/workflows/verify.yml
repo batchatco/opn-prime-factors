@@ -32,10 +32,10 @@ jobs:
           curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Build SecondLargestPrime and Unconditional (pure Lean 4 core + Init, zero external deps)
+      - name: Build SecondLargestPrime, Unconditional, and TopThreeAndLinear (pure Lean 4 core + Init, zero external deps)
         working-directory: lean
         run: lake build
 
-      - name: Run machine-enforced AxiomAudit (31 headline declarations)
+      - name: Run machine-enforced AxiomAudit (42 declarations)
         working-directory: lean
         run: lake env lean AxiomAudit.lean

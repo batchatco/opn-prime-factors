@@ -4,9 +4,9 @@ import Unconditional
 import TopThreeAndLinear
 
 /-!
-# Machine-Enforced Axiom Audit for `SecondLargestPrime` and `Unconditional`
+# Machine-Enforced Axiom Audit for `SecondLargestPrime`, `Unconditional`, and `TopThreeAndLinear`
 
-Verifies via `Lean.collectAxioms` that every headline theorem across both modules
+Verifies via `Lean.collectAxioms` that every audited theorem and lemma across all three modules
 exists in the environment and depends **strictly** on Lean's three standard foundational axioms
 ``[`propext, `Classical.choice, `Quot.sound]``, failing elaboration with an error if any
 declaration introduces `sorryAx`, `Lean.ofReduceBool` / `native_decide`, or any custom axiom.

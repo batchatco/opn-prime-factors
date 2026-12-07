@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """
 Standalone zero-float exact rational / integer checker for:
-  "Power-Saving Upper Bounds on the Second, Third, and j-th Largest
-   Prime Factors of an Odd Perfect Number"
+  "Power-Saving Upper Bounds on the Largest Prime Factors and Prime Products
+   of an Odd Perfect Number"
 
 Uses ONLY Python 3 standard-library exact integer / Fraction arithmetic
 (no third-party dependencies, no floating-point comparisons in assertions).
 
-Note: All main theorems (Theorems 1.1–1.3, including Euler's theorem,
-Acquaah–Konyagin P_1^3 < 3*N, and the exact constant C_2 = 2^11 * 3 * 1536^3)
-are proved end-to-end in Lean 4 (lean/SecondLargestPrime.lean, lean/Unconditional.lean).
+Note: All four main theorems (Theorems 1.1–1.4, including Euler's theorem,
+omega(N) >= 4, Acquaah–Konyagin P_1^3 < 3*N, and all exact integer constants)
+are proved end-to-end in Lean 4 (lean/SecondLargestPrime.lean,
+lean/Unconditional.lean, lean/TopThreeAndLinear.lean).
 This script independently verifies every exact rational decimal bracket,
+every branch of Theorem 1.4 against 4.81, Corollary 1.5's exact rational bounds,
 every displayed decimal in Tables 1–2, all crossover thresholds in Remark 1
-(including T_151 < 10^1500 < T_152), and the Descartes spoof identity.
+(including T_250 < 10^1500 < T_251), and the Descartes spoof identity.
 """
 import argparse
 from fractions import Fraction
@@ -162,25 +164,39 @@ def check_theorem3_pj():
 
 
 def check_theorem4_p1p2p3():
-    """Verify v2 Theorem 1.4 ((P_1*P_2*P_3)^25 < 5^25 * N^14) constants, branches, and crossover."""
+    """Verify Theorem 1.4 ((P_1*P_2*P_3)^25 < 5^25 * N^14 and < 4.81^25 * N^14) across all branches, plus Corollary 1.5."""
     C2 = (2 ** 11) * 3 * (1536 ** 3)
+    B481 = Fraction(481, 100)
     # Exact 75th-power bottleneck constant in Branch 3b:
     assert ((192 ** 15) * (81 ** 5) * C2) % (16 ** 5) == 0
     C3_75 = ((192 ** 15) * (81 ** 5) * C2) // (16 ** 5)
     assert C3_75 < 5 ** 75
     assert Fraction(48038, 10000) ** 75 < C3_75 < Fraction(48039, 10000) ** 75
-    assert C3_75 < Fraction(481, 100) ** 75
+    assert C3_75 < B481 ** 75
 
-    # All 4 branches beat 5^25:
-    assert (6 ** 25) * (16 ** 5) * (4 ** 25) < 5 ** 75        # Branch 1 (c^2 | N)
-    assert (6 ** 75) * (3 ** 25) * (4 ** 225) < 5 ** 375      # Branch 2 (e_a >= 4 or e_b >= 4)
-    assert 2 ** 25 < 5 ** 50                                   # T^2 < 2N branches
-    assert 192 ** 75 < 5 ** 275                                # Branch 4 (g = b, exp 6/11)
+    # Every branch beats both 5 and 4.81 in exact rational arithmetic:
+    # Branch 1 (c^2 | N): T^75 < 6^25 * 16^5 * 4^25 * N^42
+    c_br1 = (6 ** 25) * (16 ** 5) * (4 ** 25)
+    assert c_br1 < B481 ** 75 and c_br1 < 5 ** 75
+    # Branch 2 (e_a >= 4 or e_b >= 4): T^375 < 6^75 * 3^25 * 4^225 * N^208
+    c_br2 = (6 ** 75) * (3 ** 25) * (4 ** 225)
+    assert c_br2 < B481 ** 375 and c_br2 < 5 ** 375
+    # Subcase 3a & Branch 4 (s=0, s=2, g=b coprime): T^2 < 2N => T^50 < 2^25 * N^25
+    assert 2 ** 25 < B481 ** 50 and 2 ** 25 < 5 ** 50
+    # Branch 4 (g = b, exp 6/11): T^11 < 192^3 * N^6 (worst non-bottleneck constant: 192^(3/11) = 4.1948...)
+    assert Fraction(41948, 10000) ** 11 < 192 ** 3 < Fraction(41949, 10000) ** 11
+    assert 192 ** 75 < B481 ** 275 and 192 ** 75 < 5 ** 275
+
+    # Corollary 1.5 exact rational checks (b >= 7 => b^2 + b + 1 <= 7/6 b^2, c >= 2b - 1 >= 11/6 b):
+    for b in (7, 11, 13, 17):
+        assert 6 * (b * b + b + 1) <= 7 * b * b
+        assert 6 * (2 * b - 1) >= 11 * b
+    assert Fraction(11, 6) * (Fraction(18, 7) ** 2) == Fraction(594, 49) > 12
 
     # Exact crossover of 5*N^(14/25) vs BVZ (2N)^(3/5): N > 5^25 / 2^15 (rounds to 9.09e12)
     cross_123 = Fraction(5 ** 25, 2 ** 15)
     assert_rounded_dec(cross_123 / 10**12, 2, 909)
-    print("[PASS] Check 4b: v2 Theorem 1.4 verified (C3_75^(1/75) < 4.81 < 5, all 4 branches, crossover 9.09e12).")
+    print("[PASS] Check 4b: Theorem 1.4 (all branches < 4.81 < 5; Branch 3b 4.8038, Branch 4(g=b) 4.1949) and Corollary 1.5 verified.")
 
 
 def check_descartes_spoof():
@@ -223,7 +239,7 @@ def run_self_test():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Zero-float exact verification for Theorems 1.1-1.3.")
+    parser = argparse.ArgumentParser(description="Zero-float exact verification for Theorems 1.1-1.4 and Corollary 1.5.")
     parser.add_argument("--self-test", action="store_true", help="Also run adversarial boundary self-tests.")
     args = parser.parse_args()
 

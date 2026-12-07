@@ -8,7 +8,9 @@
 \usepackage{microtype}
 \usepackage{etoolbox}
 \usepackage{cite}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,
+  pdftitle={Power-Saving Upper Bounds on the Largest Prime Factors and Prime Products of an Odd Perfect Number},
+  pdfauthor={Bradley Arthur Taylor}]{hyperref}
 
 \makeatletter
 \patchcmd{\@maketitle}{\@setauthors}{\@setauthors\par\vspace{4pt}{\centering\small\@date\par}}{}{}
@@ -36,20 +38,13 @@
 \email{bradley.taylor@serrano.com}
 \date{December 7, 2026}
 
-\subjclass[2020]{11A25, 11Y70}
+\subjclass[2020]{11A25, 11Y70, 68V20}
 \keywords{Odd perfect numbers, prime factors, divisor-sum function, abundancy index, formal verification, Lean~4}
 
 \begin{document}
 
 \begin{abstract}
-Let $N = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k}$ ($p_1 < p_2 < \dots < p_k$) be an odd perfect number, and let $P_j(N) := p_{k-j+1}$ denote its $j$-th largest prime factor. Zelinsky~(2019) proved $P_2(N) < (2N)^{1/5}$ and $P_1(N) P_2(N) < 6^{1/4} N^{1/2}$; Bibby, Vyncke, and Zelinsky~(2021) proved $P_1(N) P_2(N) P_3(N) < (2N)^{3/5}$ and $P_j(N) < (2N)^{1/(2j)}$ for every $1 \le j \le \omega(N)$ (in particular, $P_3(N) < (2N)^{1/6}$). Combining divisor-sum valuation cancellation, multi-step abundancy-gap bounds on the residual cofactor, and an Acquaah--Konyagin congruence step for single-prime suppliers, we establish unconditional power-saving improvements on all four bounds:
-\begin{align*}
-  P_2(N)^{21} &< 24{,}576\, N^4 & &\Longrightarrow & P_2(N) &< 1.62\, N^{4/21}, \\
-  \bigl(P_1(N) P_2(N)\bigr)^{25} &< 2^{11} \cdot 3 \cdot 1536^3\, N^{12} & &\Longrightarrow & P_1(N) P_2(N) &< 3.42\, N^{12/25}, \\
-  \bigl(P_1(N) P_2(N) P_3(N)\bigr)^{25} &< 5^{25}\, N^{14} & &\Longrightarrow & P_1(N) P_2(N) P_3(N) &< 5\, N^{14/25}, \\
-  P_j(N)^{2j+1} &< 8 j\, N & &\Longrightarrow & P_j(N) &< (8 j N)^{1/(2j+1)},
-\end{align*}
-the last holding for every $1 \le j < \omega(N)$ (with $8j < 2^{2j+1}$ for $j \ge 2$). In particular, unconditionally for every odd perfect number $N$, $P_3(N)^7 < 24 N$ ($P_3(N) < 1.58\, N^{1/7}$, removing the exceptional configuration of Bibby--Vyncke--Zelinsky's Theorem~25) and $P_4(N)^9 < 32 N$ ($P_4(N) < 1.47\, N^{1/9}$). The proofs require no computational lower bounds on small prime factors, and all four main theorems (including Euler's theorem, $\omega(N) \ge 4$, the Acquaah--Konyagin bound $P_1(N)^3 < 3N$, and all exact integer constants above) are formally verified end-to-end in Lean~4.
+Let $N = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k}$ ($p_1 < p_2 < \dots < p_k$) be an odd perfect number, and let $P_j(N) := p_{k-j+1}$ denote its $j$-th largest prime factor. Zelinsky~(2019) proved $P_2(N) < (2N)^{1/5}$ and $P_1(N) P_2(N) < 6^{1/4} N^{1/2}$; Bibby, Vyncke, and Zelinsky~(2021) proved $P_1(N) P_2(N) P_3(N) < (2N)^{3/5}$ and $P_j(N) < (2N)^{1/(2j)}$ for every $1 \le j \le \omega(N)$ (in particular, $P_3(N) < (2N)^{1/6}$). Combining divisor-sum valuation cancellation, multi-step abundancy-gap bounds on the residual cofactor, and an Acquaah--Konyagin congruence step for single-prime suppliers, we establish unconditional power-saving improvements on all four bounds: $P_2(N)^{21} < 24{,}576\, N^4$ ($P_2(N) < 1.62\, N^{4/21}$), $(P_1(N) P_2(N))^{25} < 2^{11} \cdot 3 \cdot 1536^3\, N^{12}$ ($P_1(N) P_2(N) < 3.42\, N^{12/25}$), $(P_1(N) P_2(N) P_3(N))^{25} < 5^{25} N^{14}$ (in fact $P_1(N) P_2(N) P_3(N) < 4.81\, N^{14/25}$), and $P_j(N)^{2j+1} < 8 j N$ for every $1 \le j < \omega(N)$ (with $8j < 2^{2j+1}$ for $j \ge 2$). In particular, unconditionally for every odd perfect number $N$, $P_3(N)^7 < 24 N$ ($P_3(N) < 1.58\, N^{1/7}$, and combining our linear congruence step with Bibby--Vyncke--Zelinsky's Theorem~25 and Proposition~26 recovers their exact constant $P_3(N)^7 < 2 N$ unconditionally) and $P_4(N)^9 < 32 N$ ($P_4(N) < 1.47\, N^{1/9}$); moreover, Steuerwald's theorem supplies the omitted endpoint $P_k(N)^{2k+1} < N$ at $k = \omega(N)$. The main proofs require no computational lower bounds on small prime factors, and all four main theorems (including Euler's theorem, $\omega(N) \ge 4$, the Acquaah--Konyagin bound $P_1(N)^3 < 3N$, and all exact integer constants above) are formally verified end-to-end in pure Lean~4.
 \end{abstract}
 
 \maketitle
@@ -75,7 +70,7 @@ Bibby, Vyncke, and Zelinsky~\cite[Theorem~2]{BibbyVynckeZelinsky2021} proved the
 \]
 giving $P_3(N) < (2N)^{1/6}$ in particular, along with the three-prime bound $P_1(N) P_2(N) P_3(N) < (2N)^{3/5}$. Outside specific boundary configurations they obtained sharper exponents—namely $P_3(N) < (2N)^{1/7}$ except when $P_3^2 \parallel N$, $P_2^2 \parallel N$, and $P_1 \parallel N$~\cite[Theorem~25]{BibbyVynckeZelinsky2021}, and $P_1(N) P_2(N) < 4 N^{4/9}$ outside one residual special-prime configuration~\cite[Theorem~31]{BibbyVynckeZelinsky2021}—and remarked that improving the exponent $1/6$ unconditionally for $P_3(N)$ appeared difficult.
 
-The purpose of this paper is to close those remaining boundary configurations and obtain elementary power-saving improvements on all four unconditional exponents $1/5$, $1/2$, $3/5$, and $1/(2j)$ ($3 \le j < \omega(N)$).
+The purpose of this paper is to obtain elementary unconditional power-saving improvements on all four exponents $1/5$, $1/2$, $3/5$, and $1/(2j)$ ($3 \le j < \omega(N)$). For $P_3(N)$ we eliminate the exceptional configuration of~\cite[Theorem~25]{BibbyVynckeZelinsky2021} completely; for $P_1(N) P_2(N)$ we unconditionally improve Zelinsky's exponent $1/2$ to $12/25$ throughout (including in the exceptional case of~\cite[Theorem~31]{BibbyVynckeZelinsky2021}, while their $4/9$ bound remains sharper outside that configuration since $4/9 < 12/25 < 1/2$).
 
 \begin{theorem}[Second-largest prime factor]\label{thm:p2}
 For every odd perfect number $N$,
@@ -102,19 +97,32 @@ and for all $j \ge 2$, $8 j < 2^{2j + 1}$, giving
 \[
   P_j(N) < (8 j N)^{\frac{1}{2j + 1}} < 2\, N^{\frac{1}{2j + 1}} = 2\, N^{\frac{1}{2j} - \frac{1}{2j(2j + 1)}}.
 \]
-In particular, since $\omega(N) \ge 4$ unconditionally (Lemma~\ref{lem:omega4}) and $\omega(N) \ge 5$~\cite{Sylvester1888},
+In particular, since $\omega(N) \ge 4$ unconditionally (Lemma~\ref{lem:omega4}) and $\omega(N) \ge 5$~\cite{Sylvester1888} (indeed $\omega(N) \ge 10$~\cite{Nielsen2015}, which yields~\eqref{eq:thm_pj} unconditionally for every $1 \le j \le 9$),
 \begin{align}
   P_3(N)^{7} &< 24\, N &&\Longrightarrow & P_3(N) &< 1.58\, N^{1/7} = 1.58\, N^{1/6 - 1/42}, \label{eq:thm_p3} \\
   P_4(N)^{9} &< 32\, N &&\Longrightarrow & P_4(N) &< 1.47\, N^{1/9} = 1.47\, N^{1/8 - 1/72}. \label{eq:thm_p4}
 \end{align}
 \end{theorem}
 
+For $j = 1$ and $j = 2$, Theorem~\ref{thm:pj} reproduces the exponents $1/3$ and $1/5$ of Acquaah--Konyagin~\cite{AcquaahKonyagin2012} and Zelinsky~\cite{Zelinsky2019} with larger constants ($8$ versus $3$, and $16$ versus $2$); for $j = 3$,~\eqref{eq:thm_p3} removes the exceptional case of~\cite[Theorem~25]{BibbyVynckeZelinsky2021} at the cost of constant $24$ versus $2$. Combining our linear congruence step with Bibby--Vyncke--Zelinsky's analysis recovers their original constant $2$ unconditionally, while Steuerwald's theorem~\cite{Steuerwald1937} supplies the omitted endpoint $j = \omega(N)$:
+
+\begin{corollary}[Sharp constant for $P_3(N)$ and endpoint $j = \omega(N)$]\label{cor:p3_and_endpoint}
+Let $N$ be an odd perfect number with $k = \omega(N)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+\item Combining the linear congruence step of Section~\ref{sec:pj} with Bibby--Vyncke--Zelinsky~\cite[Theorem~25 and Proposition~26]{BibbyVynckeZelinsky2021}, we have unconditionally
+\begin{equation}\label{eq:cor_p3_sharp}
+  P_3(N)^7 < 2 N.
+\end{equation}
+\item By Steuerwald's theorem~\cite{Steuerwald1937}, the smallest prime factor $P_k(N)$ satisfies $P_k(N)^{2k + 1} < N$, extending the exponent $1/(2j + 1)$ of Theorem~\ref{thm:pj} to the full range $1 \le j \le \omega(N)$.
+\end{enumerate}
+\end{corollary}
+
 \begin{theorem}[Product of the three largest prime factors]\label{thm:p1p2p3}
 For every odd perfect number $N$,
 \begin{equation}\label{eq:thm_p1p2p3}
-  \bigl(P_1(N) P_2(N) P_3(N)\bigr)^{25} < 5^{25}\, N^{14} \qquad \bigl(\text{in fact } < 4.81^{25}\, N^{14}\bigr).
+  \bigl(P_1(N) P_2(N) P_3(N)\bigr)^{25} < 5^{25}\, N^{14},
 \end{equation}
-Consequently, $P_1(N) P_2(N) P_3(N) < 5\, N^{14/25} = 5\, N^{3/5 - 1/25}$.
+and indeed $P_1(N) P_2(N) P_3(N) < 4.81\, N^{14/25} < 5\, N^{14/25} = 5\, N^{3/5 - 1/25}$.
 \end{theorem}
 
 Table~\ref{tab:comparison} summarizes the improvements over prior unconditional upper bounds.
@@ -165,7 +173,7 @@ In the boundary cases of Zelinsky~\cite{Zelinsky2019} and Bibby--Vyncke--Zelinsk
 The main observation of this paper is that $v$ cannot simultaneously remain small while $Q$ (or $R$) is large:
 \begin{enumerate}[label=(\arabic*),itemsep=2pt]
 \item \emph{Primality collapse:} Because $\sigma$ is multiplicative and the extracted divisor of $\sigma(M)$ is a product of $t \in \{1, 2\}$ prime factors $\ge Q$ (as noted in the bottleneck case by~\cite[Proposition~32]{BibbyVynckeZelinsky2021}), or a single prime factor $P_* \ge R$ in Theorem~\ref{thm:pj}, it must be supplied by at most $t$ prime-power components $r_1^{e_1}, \dots, r_t^{e_t} \parallel M$, leaving a residual block $M_0 := M / \prod_{i=1}^t r_i^{e_i}$ satisfying $M_0 \le \sigma(M_0) \le 2v$ (in fact $M_0 \le v$ in every bottleneck case).
-\item \emph{Multi-step abundancy-gap bounds on $v$:} Writing $h(n) := \sigma(n)/n$ and peeling off $r_1, \dots, r_t$ in increasing order—in the same spirit as iterative abundancy-gap bounds on $N$ in terms of $\omega(N)$~\cite{Nielsen2015}—exact integer denominator-clearing gives $r_1 \ll M_0$, then $r_2 \ll M_0^2$, and finally $Q \ll M_0^4 \ll v^4$ (for $t = 2$, Lemma~\ref{lem:gap2}) or $R \ll j(j+1) M_0^2 \ll j(j+1) v^2$ (for $t = 1$, Lemma~\ref{lem:gap1}). Crucially, the argument handles \emph{both} signs of $h(M_0)\prod_{i=1}^t \frac{r_i}{r_i-1} - 2 \neq 0$: when the product lies below $2$, integer telescoping bounds the remaining $d$ primes; when it lies above $2$, divisibility of $\sigma(r_i^{e_i})$ by a prime $\ge z$ forces $h(r_i^{e_i})$ to sit within $O(1/z)$ of $r_i/(r_i - 1)$, contradicting $h(N) = 2$ unless $z$ is bounded polynomially in $M_0$.
+\item \emph{Multi-step abundancy-gap bounds on $v$:} Writing $h(n) := \sigma(n)/n$ and peeling off $r_1, \dots, r_t$ in increasing order—in the same spirit as iterative abundancy-gap bounds on $N$ in terms of $\omega(N)$~\cite{Nielsen2015}—exact integer denominator-clearing gives $r_1 \ll M_0$, then $r_2 \ll M_0^2$, and finally $Q \ll M_0^4 \ll v^4$ (for $t = 2$, Lemma~\ref{lem:gap2}) or $z \ll M_0^2$ (for $t = 1$ with $d \in \{2, 3\}$, Lemma~\ref{lem:gap1}, applied in Theorems~\ref{thm:p2}, \ref{thm:p1p2}, and~\ref{thm:p1p2p3}). Crucially, the argument handles \emph{both} signs of $h(M_0)\prod_{i=1}^t \frac{r_i}{r_i-1} - 2 \neq 0$: when the product lies below $2$, integer telescoping bounds the remaining $d$ primes; when it lies above $2$, divisibility of $\sigma(r_i^{e_i})$ by a prime $\ge z$ forces $h(r_i^{e_i})$ to sit within $O(1/z)$ of $r_i/(r_i - 1)$, contradicting $h(N) = 2$ unless $z$ is bounded polynomially in $M_0$.
 \item \emph{Eliminating $v$:} Multiplying $Q < 1536 v^4$ against $(v Q^5)^4 < (2N)^4$ cancels $v$ identically and upgrades $Q^5 < 2N$ to $Q^{21} < 24{,}576\, N^4$. For Theorem~\ref{thm:pj}, when a single prime $P_* \mid S$ divides $\sigma(M)$ with $\gcd(v, S) = 1$, exact cancellation forces $h(n_0) = r^a / n_1$ on the complement of the supplier $r^e \parallel M$, replacing the quadratic gap $R \ll j^2 v^2$ with the \emph{linear} gap $R < 4 j v$ via an Acquaah--Konyagin congruence modulo $r^{e-a}$ and upgrading $R^{2j} < 2N$ all the way to $R^{2j+1} < 8 j N$. For Theorem~\ref{thm:p1p2p3}, tracking whether $P_3$ itself supplies one copy of $P_2$ in the bottleneck configuration $P_1 \mid (P_2^2 + P_2 + 1)$ pairs $P_3 < 48 M_0^2$ with $M_0 P_3^2 < v P_2$ to yield $P_1 P_2 P_3 < 5 N^{14/25}$.
 \end{enumerate}
 
@@ -340,7 +348,7 @@ whence $Q^{21} < 24{,}576\, N^4$.
 \begin{equation}\label{eq:1b_core}
   2N = Q P^2 u v (Q + 1) = P^2 (P^2 + P + 1) v (Q + 1) > P^4 Q v > v Q^5.
 \end{equation}
-Since $P^2 \mid \sigma(M) = v P^2$ and $P$ is prime, multiplicativity of $\sigma$ yields $t \in \{1, 2\}$ distinct prime-power components $r_i^{e_i} \parallel M$ (every $r_i < Q < P$) supplying $P^2$. Factor $M = M_0 \prod_{i=1}^t r_i^{e_i}$; then $\sigma(M_0) \mid v$, so $M_0 \le \sigma(M_0) \le v$.
+Since $P^2 \mid \sigma(M) = v P^2$ and $P$ is prime, multiplicativity of $\sigma$ yields either a single component $r_1^{e_1} \parallel M$ with $P^2 \mid \sigma(r_1^{e_1})$ (set $t = 1$), or two distinct components $r_1^{e_1}, r_2^{e_2} \parallel M$ ($r_1 < r_2$) each supplying one factor of $P$ (set $t = 2$), with every $r_i < Q < P$. Factor $M = M_0 \prod_{i=1}^t r_i^{e_i}$; because $P^2 \mid \prod_{i=1}^t \sigma(r_i^{e_i})$, we have $\sigma(M_0) \cdot \bigl(\prod_{i=1}^t \sigma(r_i^{e_i}) / P^2\bigr) = v$, so $\sigma(M_0) \mid v$ and hence $M_0 \le \sigma(M_0) \le v$.
   \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
   \item If $t = 1$ ($P^2 \mid \sigma(r_1^{e_1})$): Lemma~\ref{lem:gap1} ($d = 2$, $B = Q P^2$) gives $Q < 24 M_0^2 \le 24 v^2 \le 1536 v^4$.
   \item If $t = 2$ ($r_1 < r_2$ with $P \mid \sigma(r_1^{e_1})$ and $P \mid \sigma(r_2^{e_2})$): Lemma~\ref{lem:gap2} ($B = Q P^2$) gives $Q < 1536 M_0^4 \le 1536 v^4$.
@@ -531,7 +539,7 @@ Hence we may assume $D = P_*$ is a single prime dividing $S$ (so $P_* \ge R$), $
 \emph{Linear-gap congruence step:}
 \begin{enumerate}[label=(\arabic*),itemsep=2pt]
 \item From $2 M S = \sigma(M)\sigma(S) = v P_* \sigma(S)$ and $\gcd(v, S) = 1$, we have $v \mid 2M$.
-\item Since $P_*$ is prime and $P_* \mid \sigma(M)$, a single prime-power component $r^e \parallel M$ ($r \ge 3$ odd prime, $e \ge 2$ even) supplies $P_*$. Write $M = n_0 r^e$ with $\gcd(n_0, r) = 1$. Then $\sigma(n_0) \mid v \mid 2 n_0 r^e$. Because $M$ is an odd square, $n_0$ is an odd square, so $\sigma(n_0)$ is odd and therefore $\sigma(n_0) \mid n_0 r^e$. Setting $g := \gcd(n_0, \sigma(n_0))$, $n_0 = g n_1$, and $\sigma(n_0) = g s_1$ ($\gcd(n_1, s_1) = 1$) forces $s_1 \mid r^e$, so $s_1 = r^a$ for some $0 \le a \le e$, with $r^a \mid \sigma(n_0) \mid v$ (hence $r^a \le v$).
+\item Since $P_*$ is prime and $P_* \mid \sigma(M)$, a single prime-power component $r^e \parallel M$ ($r \ge 3$ odd prime, $e \ge 2$ even) supplies $P_*$. Write $M = n_0 r^e$ with $\gcd(n_0, r) = 1$. Since $P_* \mid \sigma(r^e)$, we have $\sigma(n_0) \cdot (\sigma(r^e)/P_*) = v$, so $\sigma(n_0) \mid v \mid 2 n_0 r^e$. Because $M$ is an odd square, $n_0$ is an odd square, so $\sigma(n_0)$ is odd and therefore $\sigma(n_0) \mid n_0 r^e$. Setting $g := \gcd(n_0, \sigma(n_0))$, $n_0 = g n_1$, and $\sigma(n_0) = g s_1$ ($\gcd(n_1, s_1) = 1$) forces $s_1 \mid r^e$, so $s_1 = r^a$ for some $0 \le a \le e$, with $r^a \mid \sigma(n_0) \mid v$ (hence $r^a \le v$).
 \item Substituting $\sigma(n_0) = g r^a$ and $n_0 = g n_1$ into $\sigma(n_0)\sigma(r^e)\sigma(S) = 2 n_0 r^e S$ and canceling $g r^a$ gives
 \[
   \sigma(r^e)\sigma(S) = 2 n_1 r^{e - a} S.
@@ -543,6 +551,22 @@ Put $T := 2 n_1 r^{e - a} - \sigma(r^e)$; since $\sigma(S) > S$, we have $T \ge 
 \item We deduce $R < 4 j v$: if $R \le j$, this is trivial. If $R > j$, the integer Bernoulli inequality $(R - j) R^{j-1} \le (R - 1)^j$ combined with $\sigma(S)(R - 1)^j < S R^j$ yields $\sigma(S)(R - j) < S R$, i.e., $(\sigma(S) - S)(R - j) < S j$. Multiplying by $3v$ and applying $S < 3v(\sigma(S) - S)$ gives $S(R - j) < 3 j v S$, so $R < (3v + 1)j \le 4 j v$.
 \end{enumerate}
 Finally, $v R \le v P_* = \sigma(M) < 2M$ and $R^{2j-1} \le S$ give $v R^{2j} < 2 M S = 2N$. Multiplying by $R < 4 j v$ and canceling $v$ yields $R^{2j+1} < 8 j N$. Since $8 j < 2^{2j+1}$ for all $j \ge 2$ by induction, specializing to $j = 3$ ($24 < 1.58^7$, using Lemma~\ref{lem:omega4} below) and $j = 4$ ($32 < 1.47^9$) yields~\eqref{eq:thm_p3}--\eqref{eq:thm_p4} and completes the proof of Theorem~\ref{thm:pj}. \qed
+
+\begin{proof}[Proof of Corollary~\ref{cor:p3_and_endpoint}]
+(a) Write $a := P_3(N) < b := P_2(N) < c := P_1(N)$, and suppose for contradiction that $a^7 \ge 2N$. By Bibby, Vyncke, and Zelinsky~\cite[Theorem~25 and Proposition~26]{BibbyVynckeZelinsky2021}, we must have $N = M a^2 b^2 c$ with $\gcd(M, a b c) = 1$ (so $M$ is an odd square), together with
+\[
+  a^2 \mid (b^2 + b + 1), \qquad b \mid (c + 1), \qquad\text{and}\qquad b \mid \sigma(M),
+\]
+the last divisibility arising from the supplier component $d^j \parallel M$ in~\cite[Proposition~26]{BibbyVynckeZelinsky2021}. Write $\sigma(M) = b v$. If $\gcd(v, a b c) = 1$, then the linear congruence step (1)--(4) above (with $j = 3$, $S = a^2 b^2 c$, and $P_* = b$) yields $a < 4 \cdot 3\, v = 12 v$; if instead $\gcd(v, a b c) > 1$, then $v \ge a$, so $a < 12 v$ holds trivially. Combined with $b v = \sigma(M) < 2M$, this gives $a b < 24 M$.
+
+Now $(b^2 + b + 1)/a^2$ is an odd integer exceeding $1$ (since $b^2 < b^2 + b + 1 < (b + 1)^2$), so $3 a^2 \le b^2 + b + 1$. By Lemma~\ref{lem:omega4} ($\omega(N) \ge 4$), $b \ge 7$, which implies $b^2 + b + 1 \le \frac{7}{6} b^2$ (as $b^2 - 6b - 6 \ge 1$) and therefore $b^2 \ge \frac{18}{7} a^2$. Since $b \mid (c + 1)$ with $b, c$ odd primes, we also have $c \ge 2b - 1 \ge \frac{11}{6} b$. Hence
+\[
+  b^3 c \ge \frac{11}{6}\, b^4 \ge \frac{11}{6} \left(\frac{18}{7}\right)^2 a^4 = \frac{594}{49}\, a^4 > 12 a^4.
+\]
+Multiplying by $a^3$ and substituting $a b < 24 M$ gives $a^7 < a b^4 c / 12 = (a b / 12) a^2 b^2 c < 2 M a^2 b^2 c = 2N$, contradicting $a^7 \ge 2N$.
+
+(b) By Euler's theorem~\eqref{eq:euler} and Steuerwald's theorem~\cite{Steuerwald1937}, at least one of the $k - 1$ non-special prime factors of $N$ has exponent $\ge 4$, while the remaining $k - 2$ have exponent $\ge 2$ and the special prime has exponent $\ge 1$. Thus the total number of prime factors counted with multiplicity satisfies $\Omega(N) \ge 1 + 4 + 2(k - 2) = 2k + 1$, whence $P_k(N)^{2k + 1} < N$ (strict inequality since $k \ge 3$ implies the primes are not all equal).
+\end{proof}
 
 \section{Proof of Theorem~\ref{thm:p1p2p3} (\texorpdfstring{$(P_1(N) P_2(N) P_3(N))^{25} < 5^{25} N^{14}$}{(P1(N) P2(N) P3(N))\^{}25 < 5\^{}25 N\^{}14})}\label{sec:p1p2p3}
 
@@ -561,7 +585,7 @@ We already have $\omega(N) \ge 3$ from Section~\ref{sec:prelim}. Suppose for con
 \end{proof}
 
 \noindent\emph{Proof of Theorem~\ref{thm:p1p2p3}.}
-Write $a := P_3(N) < b := P_2(N) < c := P_1(N)$, $D := b c$, $T := a b c$, and $\Phi(x) := x^2 + x + 1$. By Theorem~\ref{thm:p2}, Theorem~\ref{thm:p1p2}, and Lemma~\ref{lem:ak}, we have $b^{21} < 24{,}576\, N^4$ (hence $b^{20} < 16^4 N^4 \implies b^5 < 16 N$), $D^{25} < C_2 N^{12} < 4^{25} N^{12}$, and $c^3 < 3N$. Let $S := a^{e_a} b^{e_b} c^{e_c}$ be the product of the top three prime-power components and write $N = M_3 S$ with $\gcd(M_3, S) = 1$; Lemma~\ref{lem:omega4} ensures $M_3 > 1$, so Lemma~\ref{lem:gap0} ($d = 3$) gives $a < 6 M_3$ and hence
+Write $a := P_3(N) < b := P_2(N) < c := P_1(N)$, $D := b c$, $T := a b c$, and $\Phi(x) := x^2 + x + 1$. By Theorem~\ref{thm:p2}, Theorem~\ref{thm:p1p2}, and Lemma~\ref{lem:ak}, we have $b^{21} < 24{,}576\, N^4$ (hence $b^{20} < 16^4 N^4 \implies b^5 < 16 N$), $D^{25} < C_2 N^{12} < 4^{25} N^{12}$, and $c^3 < 3N$. Let $S := a^{e_a} b^{e_b} c^{e_c}$ be the product of the top three prime-power components and write $N = M_3 S$ with $\gcd(M_3, S) = 1$ (note $M_3 \ge 1$, and indeed $M_3 > 1$ by Lemma~\ref{lem:omega4}). Applying Lemma~\ref{lem:gap0} ($d = 3$) gives $a < 6 M_3$ and hence
 \begin{equation}\label{eq:aS_6N}
   a S < 6 N.
 \end{equation}
@@ -600,11 +624,15 @@ The remaining case is $e_a = e_b = 2$ and $e_c = 1$. Put $M := N / (b^2 c) = M_3
   and raising to the $25$-th power gives $T^{275} < 192^{75} N^{150} < (5^{25} N^{14})^{11}$, hence $T^{25} < 5^{25} N^{14}$.
   \end{itemize}
 \end{enumerate}
-This exhausts all branches and completes the proof of Theorem~\ref{thm:p1p2p3}. \qed
+For the sharper coefficient $4.81$ in Theorem~\ref{thm:p1p2p3}, exact rational arithmetic (verified in \path{src/verify_second_largest.py}) confirms that every branch above satisfies $T < 4.81\, N^{14/25}$: the bottleneck is Subcase~3b with constant $(192^{15} \cdot 81^5 \cdot C_2 / 16^5)^{1/75} = 4.8038\ldots < 4.81$, while the largest constant among all remaining branches is $192^{3/11} = 4.1948\ldots$ in Branch~4 ($g = b$, exponent $6/11 < 14/25$). This exhausts all branches and completes the proof of Theorem~\ref{thm:p1p2p3}. \qed
+
+\begin{remark}[Obstruction to extending the linear congruence to the two-supplier bottlenecks]\label{rem:two_supplier}
+A natural question is whether the linear-gap congruence step of Section~\ref{sec:pj} can replace the quartic gap $Q < 1536 v^4$ (Lemma~\ref{lem:gap2}) in the two-supplier bottlenecks of Theorems~\ref{thm:p2}, \ref{thm:p1p2}, and~\ref{thm:p1p2p3} (Subcase~2a for $P_2$ and $P_1 P_2$, and Branch~3b for $P_1 P_2 P_3$). In Section~\ref{sec:pj}, the congruence step succeeds because $\sigma(M) = v P_*$ with $\gcd(v, S) = 1$ isolates a \emph{single} supplier $r^e \parallel M$ whose complement $n_0 = M / r^e$ satisfies $h(n_0) = r^a / n_1$, leaving one prime-power modulus $r^{e - a}$ dividing $2 n_1 r^{e-a} - \sigma(r^e)$. By contrast, in the two-supplier bottleneck $P_2^2 \mid \sigma(M)$ with $r_1^{e_1}, r_2^{e_2} \parallel M$ each supplying one factor of $P_2$, removing both suppliers leaves $\sigma(M_0)\sigma(r_1^{e_1})\sigma(r_2^{e_2}) = 2 M_0 r_1^{e_1} r_2^{e_2} (S/\sigma(S))$, where $h(M_0)$ can introduce \emph{both} $r_1$ and $r_2$ into its numerator and the product $\sigma(r_1^{e_1})\sigma(r_2^{e_2})$ couples two distinct prime powers. Breaking that two-supplier wall would simultaneously improve all three exponents $4/21$, $12/25$, and $14/25$.
+\end{remark}
 
 \section{Formal verification in Lean~4}\label{sec:formal}
 
-Theorems~\ref{thm:p2}--\ref{thm:p1p2p3} are formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external library dependencies) across three modules inside \path{lean/}: \path{SecondLargestPrime.lean} ($2{,}846$ lines), \path{Unconditional.lean} ($1{,}147$ lines), and the v2 module \path{TopThreeAndLinear.lean} ($1{,}775$ lines), accompanied by a machine-enforced axiom audit (\path{lean/AxiomAudit.lean}).
+Theorems~\ref{thm:p2}--\ref{thm:p1p2p3} are formally machine-checked end-to-end in pure Lean~4 (\texttt{v4.36.0}, core and \texttt{Init} only, with no Mathlib or external library dependencies) across three modules inside \path{lean/}: \path{SecondLargestPrime.lean} ($2{,}846$ lines), \path{Unconditional.lean} ($1{,}150$ lines), and \path{TopThreeAndLinear.lean} ($1{,}775$ lines), accompanied by a machine-enforced axiom audit (\path{lean/AxiomAudit.lean}).
 
 Starting from literal arithmetic definitions of primality (\path{IsPrime}), the divisor sum $\sigma(n)$ (\path{sigma}), odd perfect numbers (\path{IsOddPerfect}), sorted prime factors (\path{primeFactors}), $\omega(n)$ (\path{omega}), and the $j$-th largest prime factor $P_j(n)$ (\path{kthLargestPrime}), the three modules prove from scratch:
 \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
@@ -621,10 +649,10 @@ Starting from literal arithmetic definitions of primality (\path{IsPrime}), the 
 \end{itemize}
 Executing \texttt{lake build} and \texttt{lake env lean AxiomAudit.lean} inside \path{lean/} compiles with no errors or warnings and verifies via \path{Lean.collectAxioms} that all $42$ audited declarations depend strictly on Lean's three standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}—with no \texttt{sorry}, no \path{native_decide}, and no custom axioms.
 
-As a lightweight complement for the numerical values reported in the paper, the standalone Python~3 standard-library script \path{src/verify_second_largest.py} checks in exact rational arithmetic (with no floating-point comparisons) the decimal brackets for $24{,}576^{1/21}$, $C_2^{1/25}$, $24^{1/7}$, $32^{1/9}$, $C_{3,75}^{1/75} < 4.81 < 5$, every displayed decimal in Tables~\ref{tab:comparison}--\ref{tab:p1p2_branches}, the crossover thresholds of Remark~\ref{rem:crossover} (including $T_{250} = 5 \times 10^{1499} < 10^{1500} < T_{251}$), and the Descartes spoof identity.
+As a lightweight complement for the numerical values reported in the paper, the standalone Python~3 standard-library script \path{src/verify_second_largest.py} checks in exact rational arithmetic (with no floating-point comparisons) the decimal brackets for $24{,}576^{1/21}$, $C_2^{1/25}$, $24^{1/7}$, $32^{1/9}$, the verification of all branches of Theorem~\ref{thm:p1p2p3} against $4.81$ (whereas Lean certifies the integer bound $5$ in \path{theorem_1_4_top_three_product}), the rational inequalities of Corollary~\ref{cor:p3_and_endpoint}(a), every displayed decimal in Tables~\ref{tab:comparison}--\ref{tab:p1p2_branches}, the crossover thresholds of Remark~\ref{rem:crossover} (including $T_{250} = 5 \times 10^{1499} < 10^{1500} < T_{251}$), and the Descartes spoof identity. Note that Corollary~\ref{cor:p3_and_endpoint} relies on cited external results~\cite{BibbyVynckeZelinsky2021,Steuerwald1937} and is not formalized in Lean~4 (the Lean theorem \path{theorem_1_3_third_largest_linear} certifies $P_3(N)^7 < 24 N$ with no external dependencies).
 
 \section*{AI-assistance disclosure}
-Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore proof strategies, check case splits, formalize the Lean~4 proof, write the exact-rational numerical checker, audit edge cases, and draft and edit the manuscript. Theorems~\ref{thm:p2}--\ref{thm:p1p2p3} (including Euler's theorem, $\omega(N) \ge 4$, the Acquaah--Konyagin bound, and all integer constants; with~\eqref{eq:thm_p4} modulo Sylvester's cited $\omega(N) \ge 5$) are formally proved end-to-end in Lean~4 (\path{lean/AxiomAudit.lean}), the numerical brackets, table decimals, and crossover thresholds are verified in exact rational arithmetic by \path{src/verify_second_largest.py}, external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
+Large-language-model AI coding and mathematical research assistants were used extensively in this work to explore proof strategies, check case splits, formalize the Lean~4 proof, write the exact-rational numerical checker, audit edge cases, and draft and edit the manuscript. Theorems~\ref{thm:p2}--\ref{thm:p1p2p3} (including Euler's theorem, $\omega(N) \ge 4$, the Acquaah--Konyagin bound, and all integer constants; with~\eqref{eq:thm_p4} modulo Sylvester's cited $\omega(N) \ge 5$) are formally proved end-to-end in Lean~4 (\path{lean/AxiomAudit.lean}), all numerical brackets, all branches of Theorem~\ref{thm:p1p2p3} against $4.81$, the rational bounds of Corollary~\ref{cor:p3_and_endpoint}(a), table decimals, and crossover thresholds are verified in exact rational arithmetic by \path{src/verify_second_largest.py}, external citations were checked against primary sources, and the author takes full responsibility for the mathematical correctness of the paper.
 
 \section*{Data and code availability}
 The Lean~4 formalization (\path{lean/SecondLargestPrime.lean}, \path{lean/Unconditional.lean}, and \path{lean/TopThreeAndLinear.lean}), axiom audit (\path{lean/AxiomAudit.lean}), exact-rational checker (\path{src/verify_second_largest.py}), LaTeX source (\path{paper/main.tex}, \path{paper/main.bib}), and GitHub Actions verification workflow (\path{.github/workflows/verify.yml}) are publicly available at \url{https://github.com/batchatco/opn-prime-factors}.
