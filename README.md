@@ -1,11 +1,11 @@
 # `opn-prime-factors`
 
 [![Verify Proofs](https://github.com/batchatco/opn-prime-factors/actions/workflows/verify.yml/badge.svg)](https://github.com/batchatco/opn-prime-factors/actions/workflows/verify.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24917060.svg)](https://doi.org/10.5281/zenodo.24917060)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24917059.svg)](https://doi.org/10.5281/zenodo.24917059)
 
 Elementary **power-saving upper bounds** on the second-largest, third-largest, and general $j$-th largest prime factors (and top-two and top-three prime products) of an odd perfect number $N = p_1^{a_1} p_2^{a_2} \cdots p_k^{a_k}$ ($p_1 < \dots < p_k$, $P_j(N) := p_{k-j+1}$), formally verified **end-to-end in pure Lean 4** (`v4.36.0`, core + `Init` only, no external libraries, no `sorry`, no `native_decide`, no custom axioms) from literal arithmetic definitions—including Euler's theorem, $\omega(N) \ge 4$, the full Acquaah–Konyagin bound $P_1(N)^3 < 3N$, and all exact integer constants below.
 
-**Manuscript (v2):** Bradley Arthur Taylor, *Power-Saving Upper Bounds on the Largest Prime Factors and Prime Products of an Odd Perfect Number* (December 7, 2026) — [Zenodo Preprint (DOI: 10.5281/zenodo.24917060)](https://zenodo.org/records/24917060) · [local PDF](paper/main.pdf).
+**Manuscript (v2.0.0):** Bradley Arthur Taylor, *Power-Saving Upper Bounds on the Largest Prime Factors and Prime Products of an Odd Perfect Number* (December 7, 2026) — [Zenodo Preprint v2.0.0 (DOI: 10.5281/zenodo.24944828)](https://zenodo.org/records/24944828) · [All versions (Concept DOI: 10.5281/zenodo.24917059)](https://doi.org/10.5281/zenodo.24917059) · [local PDF](paper/main.pdf).
 
 ## Headline Results
 
@@ -126,9 +126,10 @@ make -C paper clean
   title        = {Power-Saving Upper Bounds on the Largest Prime Factors and Prime Products of an Odd Perfect Number},
   month        = dec,
   year         = 2026,
+  version      = {2.0.0},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24917060},
-  url          = {https://doi.org/10.5281/zenodo.24917060}
+  doi          = {10.5281/zenodo.24917059},
+  url          = {https://doi.org/10.5281/zenodo.24917059}
 }
 ```
 
