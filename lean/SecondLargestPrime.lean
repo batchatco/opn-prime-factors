@@ -1,40 +1,36 @@
 /-
   SecondLargestPrime.lean
   =======================
-  Zero-dependency Lean 4.36.0 formalization of:
+  Zero-dependency Lean 4 (v4.36.0, core + Init only) core module for:
   "Unconditional Power-Saving Upper Bounds on the Second, Third, and j-th Largest
-   Prime Factors of an Odd Perfect Number":
+   Prime Factors of an Odd Perfect Number".
 
-    1. General Multi-Step Abundancy-Gap Lemmas (Lemmas 2.1 - 2.3):
-         - Step 0:  z < 2 * d * M₀
-         - Step 1:  r < 2 * (d + 1) * M₀  and  z < 2 * d * M₀ * (r - 1) < 4 * d * (d + 1) * M₀^2
-         - Step 2:  z < 1536 * M₀^4  (for t = 2, d = 2)
-       Including automatic prime-power component extraction (`component_extract_prime`,
+  Together with `Unconditional.lean` (which proves sorted prime factorization,
+  Euler's theorem, `3 ≤ omega N`, full Acquaah–Konyagin `P₁(N)^3 < 3 * N`, and
+  the completely unconditional headline Theorems 1.1–1.3), this development proves:
+
+    1. Zelinsky's Mutual-Divisibility Lemma & Acquaah–Konyagin α = 1 Reduction (Lemmas 2.1–2.2):
+         - `zelinsky_lemma1`: odd integers p, q ≥ 3 with q ∣ p^2 + p + 1 imply ¬ p ∣ q + 1.
+         - `acquaah_konyagin_alpha1`: q^3 < 3 * N in the critical α = 1 branch.
+
+    2. General Multi-Step Abundancy-Gap Lemmas (Lemmas 2.3–2.5):
+         - Step 0 (`abundancy_gap_step0`): z < 2 * d * M₀
+         - Step 1 (`abundancy_gap_step1`): r < 2 * (d + 1) * M₀ and z < 4 * d * (d + 1) * M₀^2
+         - Step 2 (`abundancy_gap_step2`): z < 1536 * M₀^4 (for t = 2, d = 2)
+       Including prime-power component extraction (`component_extract_prime`,
        `component_extract_two`) from `P_* ∣ sigma M`.
 
-    2. Zelinsky's Mutual-Divisibility Lemma & Acquaah-Konyagin (Lemmas 1.1 & 1.2):
-         - `zelinsky_lemma1`: odd primes p, q with q ∣ p^2 + p + 1 implies ¬ p ∣ q + 1.
-         - `acquaah_konyagin_from_reduction`: q^3 < 3 * N.
+    3. Theorems 1.1 & 1.2 (`second_largest_and_product_bounds`, closed unconditionally in
+       `Unconditional.lean` as `theorem_1_1_second_largest_prime` and `theorem_1_2_top_two_product`):
+         - Q^21 < 24576 * N^4   (Q < 1.62 * N^(4/21))
+         - (P * Q)^25 < C2_sharp * N^12 < 5^25 * N^12   (where 2 * C2_sharp = 1536^3 * 3^13)
 
-    3. Theorem 1 (Second-Largest Prime Factor, beating Zelinsky 2019's (2N)^(1/5)):
-         For every odd perfect number N with two largest prime factors Q < P:
-           Q^21 < 24576 * N^4   (i.e. Q < 1.62 * N^(4/21) = 1.62 * N^(1/5 - 1/105)).
-
-    4. Theorem 2 (Top-Two Product, beating Zelinsky 2019's 6^(1/4) * N^(1/2)):
-         For every odd perfect number N with two largest prime factors Q < P:
-           (P * Q)^25 < 5^25 * N^12   (sharp bottleneck: < 4.16 * N^(12/25) = 4.16 * N^(1/2 - 1/50)).
-
-    5. Theorem 3 (Third-Largest and All j-th Largest Prime Factors, j ≥ 3,
-                  beating Bibby-Vyncke-Zelinsky 2021's (2N)^(1/6) and N^(1/(2j))):
-         For every odd perfect number N = S * M (M > 1) where S is the product of the
-         j ≥ 3 largest prime-power components (all primes ≥ R):
-           R^(4*j + 1) < 16 * j * (j + 1) * N^2   (and R^(4*j + 1) < 2^(4*j + 1) * N^2).
-         Specializations:
-           - j = 3:  R^13 < 192 * N^2   (R < 1.50 * N^(2/13) = 1.50 * N^(1/6 - 1/78))
-           - j = 4:  R^17 < 320 * N^2   (R < 1.41 * N^(2/17))
+    4. Theorem 1.3 (`jth_largest_prime_bound`, `coeff_lt_two_pow`, closed unconditionally in
+       `Unconditional.lean` as `theorem_1_3_jth_largest_prime`):
+         - R^(4*j + 1) < 16 * j * (j + 1) * N^2 < 2^(4*j + 1) * N^2 for all 3 ≤ j < ω(N).
 
   Zero external dependencies (pure Lean 4 core + Init), zero `sorry`s,
-  standard axioms only.
+  zero `native_decide`, standard axioms only.
 -/
 
 namespace SecondLargestPrime
@@ -1575,15 +1571,48 @@ theorem split_Q_val_P_succ {Q P : Nat} (hQ : IsPrime Q) (hQ3 : 3 ≤ Q) (hP_odd 
       exact ⟨m, hm_pos, by rw [hk]; ac_rfl, h2⟩
   · left; exact h1
 
+/-- The exact sharp constant `C₂ = 1536^3 * 3^13 / 2 = 2,888,816,545,234,944`
+    for Theorem 1.2 (`(P₁(N) * P₂(N))^25 < C₂ * N^12`, `C₂^(1/25) < 4.16`). -/
+def C2_sharp : Nat := 2888816545234944
+
+theorem C2_sharp_eq : 2 * C2_sharp = 1536 ^ 3 * 3 ^ 13 := by decide
+theorem C2_sharp_ge_four_pow : 4 ^ 25 ≤ C2_sharp := by decide
+theorem C2_sharp_lt_five_pow : C2_sharp < 5 ^ 25 := by decide
+
+/-- Helper: from any non-bottleneck branch `(P * Q)^a < K * N^b` with `b/a ≤ 12/25` and
+    `K ≤ 4^a`, deduce `(P * Q)^25 < C2_sharp * N^12` unconditionally for all `N ≥ 1`. -/
+theorem pq25_of_branch {P Q N a b K : Nat} (hN : 1 ≤ N) (_ha : a ≠ 0)
+    (hbranch : (P * Q) ^ a < K * N ^ b)
+    (hexp : b * 25 ≤ 12 * a) (hK : K ≤ 4 ^ a) :
+    (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
+  have hpow_comm : ∀ (x m n : Nat), (x ^ m) ^ n = (x ^ n) ^ m := fun x m n => by
+    rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm]
+  have h25 := Nat.pow_lt_pow_left hbranch (by decide : 25 ≠ 0)
+  rw [Nat.mul_pow K] at h25
+  have hNpow : (N ^ b) ^ 25 ≤ (N ^ 12) ^ a := by
+    rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hN hexp
+  have hcoeff : K ^ 25 ≤ C2_sharp ^ a := by
+    calc K ^ 25 ≤ (4 ^ a) ^ 25 := Nat.pow_le_pow_left hK 25
+      _ = (4 ^ 25) ^ a := hpow_comm 4 a 25
+      _ ≤ C2_sharp ^ a := Nat.pow_le_pow_left C2_sharp_ge_four_pow a
+  have hpowa : ((P * Q) ^ 25) ^ a < (C2_sharp * N ^ 12) ^ a := by
+    calc ((P * Q) ^ 25) ^ a = ((P * Q) ^ a) ^ 25 := hpow_comm (P * Q) 25 a
+      _ < K ^ 25 * (N ^ b) ^ 25 := h25
+      _ ≤ C2_sharp ^ a * (N ^ 12) ^ a := Nat.mul_le_mul hcoeff hNpow
+      _ = (C2_sharp * N ^ 12) ^ a := by rw [Nat.mul_pow]
+  rcases Nat.lt_or_ge ((P * Q) ^ 25) (C2_sharp * N ^ 12) with hlt | hge
+  · exact hlt
+  · exfalso; have := Nat.pow_le_pow_left hge a; omega
+
 /-- Helper: Case 1 (Q = q ∥ N, P^2 ∥ N, N = Q * P^2 * M) gives BOTH
-    `Q^21 < 24576 * N^4` AND `(P * Q)^25 < 5^25 * N^12`. -/
+    `Q^21 < 24576 * N^4` AND `(P * Q)^25 < C2_sharp * N^12`. -/
 theorem case1_bounds {N Q P M : Nat}
     (hperf : IsOddPerfect N)
     (hQ : IsPrime Q) (hQ3 : 3 ≤ Q) (hP : IsPrime P) (hQP : Q < P) (hM : 0 < M)
     (hfac : N = M * (Q * P ^ 2))
     (hcop_MQ : Nat.gcd M Q = 1) (hcop_MP : Nat.gcd M (P ^ 2) = 1)
     (hM_lt : ∀ r, IsPrime r → r ∣ M → r < Q) :
-    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < 5 ^ 25 * N ^ 12 := by
+    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
   have hQ_odd : Q % 2 = 1 := by
     have hd : Q ∣ N := ⟨M * P ^ 2, by rw [hfac]; ac_rfl⟩
     rcases hd with ⟨k, hk⟩; by_cases h : Q % 2 = 1; (· exact h)
@@ -1704,24 +1733,8 @@ theorem case1_bounds {N Q P M : Nat}
               have : 2 ^ 8 = 256 := by decide
               rw [this]; ac_rfl
       exact Nat.lt_of_mul_lt_mul_left hmul
-    -- Compare (P*Q)^21 < 256*1536^2 * N^8 with (P*Q)^25 < 5^25 * N^12:
-    have hpow21 : ((P * Q) ^ 25) ^ 21 < (5 ^ 25 * N ^ 12) ^ 21 := by
-      have h25 := Nat.pow_lt_pow_left hPQ21 (by decide : 25 ≠ 0)
-      rw [Nat.mul_pow (256 * 1536 ^ 2), ← Nat.pow_mul N] at h25
-      have hNpow : N ^ (8 * 25) ≤ N ^ (12 * 21) := Nat.pow_le_pow_right hperf.1 (by decide)
-      have hpow_comm : ∀ (a m n : Nat), (a ^ m) ^ n = (a ^ n) ^ m := fun a m n => by
-        rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm]
-      have hcoeff : (256 * 1536 ^ 2) ^ 25 ≤ (5 ^ 25) ^ 21 := by
-        have hbase : 256 * 1536 ^ 2 ≤ 5 ^ 21 := by decide
-        calc (256 * 1536 ^ 2) ^ 25 ≤ (5 ^ 21) ^ 25 := Nat.pow_le_pow_left hbase 25
-          _ = (5 ^ 25) ^ 21 := hpow_comm 5 21 25
-      calc ((P * Q) ^ 25) ^ 21 = ((P * Q) ^ 21) ^ 25 := hpow_comm (P * Q) 25 21
-        _ < (256 * 1536 ^ 2) ^ 25 * N ^ (8 * 25) := h25
-        _ ≤ (5 ^ 25) ^ 21 * N ^ (12 * 21) := Nat.mul_le_mul hcoeff hNpow
-        _ = (5 ^ 25 * N ^ 12) ^ 21 := by rw [Nat.mul_pow, ← Nat.pow_mul N 12 21]
-    rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-    · exact hlt
-    · exfalso; have := Nat.pow_le_pow_left hge 21; omega
+    -- Compare (P*Q)^21 < 256*1536^2 * N^8 with (P*Q)^25 < C2_sharp * N^12:
+    exact pq25_of_branch hperf.1 (by decide) hPQ21 (by decide) (by decide)
   · -- Subcase 1a: Q ∤ P^2 + P + 1 => Q ∣ v => Q^6 < 2*N!
     have hQ_dvd_v : Q ∣ v := by
       have h1 : Q ∣ v * ((Q + 1) * sigmaPow P 2) := by
@@ -1770,28 +1783,10 @@ theorem case1_bounds {N Q P M : Nat}
       calc (P * Q) ^ 12 = P ^ 12 * Q ^ 12 := Nat.mul_pow P Q 12
         _ < (2 ^ 3 * N ^ 3) * (2 ^ 2 * N ^ 2) := Nat.mul_lt_mul_of_lt_of_lt h3 h2
         _ = 32 * N ^ 5 := by rw [show (5 : Nat) = 3 + 2 by decide, Nat.pow_add]; grind
-    have hpow12 : ((P * Q) ^ 25) ^ 12 < (5 ^ 25 * N ^ 12) ^ 12 := by
-      have h25 := Nat.pow_lt_pow_left hPQ12 (by decide : 25 ≠ 0)
-      rw [Nat.mul_pow 32] at h25
-      have hpow_le : ∀ (a b c d : Nat), a * b ≤ c * d → (N ^ a) ^ b ≤ (N ^ c) ^ d := by
-        intro a b c d hab; rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hperf.1 hab
-      have hNpow : (N ^ 5) ^ 25 ≤ (N ^ 12) ^ 12 := hpow_le 5 25 12 12 (by decide)
-      have hpow_comm : ∀ (a m n : Nat), (a ^ m) ^ n = (a ^ n) ^ m := fun a m n => by
-        rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm]
-      have hcoeff : 32 ^ 25 ≤ (5 ^ 25) ^ 12 := by
-        have hbase : 32 ≤ 5 ^ 12 := by decide
-        calc 32 ^ 25 ≤ (5 ^ 12) ^ 25 := Nat.pow_le_pow_left hbase 25
-          _ = (5 ^ 25) ^ 12 := hpow_comm 5 12 25
-      calc ((P * Q) ^ 25) ^ 12 = ((P * Q) ^ 12) ^ 25 := hpow_comm (P * Q) 25 12
-        _ < 32 ^ 25 * (N ^ 5) ^ 25 := h25
-        _ ≤ (5 ^ 25) ^ 12 * (N ^ 12) ^ 12 := Nat.mul_le_mul hcoeff hNpow
-        _ = (5 ^ 25 * N ^ 12) ^ 12 := by rw [Nat.mul_pow]
-    rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-    · exact hlt
-    · exfalso; have := Nat.pow_le_pow_left hge 12; omega
+    exact pq25_of_branch hperf.1 (by decide) hPQ12 (by decide) (by decide)
 
 /-- Helper: Case 2 (P = q ∥ N, Q^2 ∥ N, N = M * (P * Q^2)) gives BOTH
-    `Q^21 < 24576 * N^4` AND `(P * Q)^25 < 5^25 * N^12` (using `P^3 < 3 * N`). -/
+    `Q^21 < 24576 * N^4` AND `(P * Q)^25 < C2_sharp * N^12` (using `P^3 < 3 * N`). -/
 theorem case2_bounds {N Q P M : Nat}
     (hperf : IsOddPerfect N)
     (hQ : IsPrime Q) (hQ3 : 3 ≤ Q) (hP : IsPrime P) (hQP : Q < P) (hM : 0 < M)
@@ -1799,7 +1794,7 @@ theorem case2_bounds {N Q P M : Nat}
     (hcop_MP : Nat.gcd M P = 1) (hcop_MQ : Nat.gcd M (Q ^ 2) = 1)
     (hM_lt : ∀ r, IsPrime r → r ∣ M → r < Q)
     (hP3_3N : P ^ 3 < 3 * N) :
-    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < 5 ^ 25 * N ^ 12 := by
+    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
   have hQ_odd : Q % 2 = 1 := by
     have hd : Q ∣ N := ⟨M * P * Q, by rw [hfac, Nat.pow_two]; ac_rfl⟩
     rcases hd with ⟨k, hk⟩; by_cases h : Q % 2 = 1; (· exact h)
@@ -1894,7 +1889,7 @@ theorem case2_bounds {N Q P M : Nat}
     rw [Nat.mul_pow, Nat.mul_pow, ← Nat.pow_mul, Nat.mul_pow] at h12
     rw [Nat.mul_pow, ← Nat.pow_mul] at h3
     rw [Nat.mul_pow, Nat.mul_pow, ← Nat.pow_mul] at h13
-    have hmul : (2 ^ 13 * v ^ 12 * Q ^ 26) * (P * Q) ^ 25 < (2 ^ 13 * v ^ 12 * Q ^ 26) * (5 ^ 25 * N ^ 12) := by
+    have hmul : (2 ^ 13 * v ^ 12 * Q ^ 26) * (P * Q) ^ 25 < (2 ^ 13 * v ^ 12 * Q ^ 26) * (C2_sharp * N ^ 12) := by
       calc (2 ^ 13 * v ^ 12 * Q ^ 26) * (P * Q) ^ 25
           = ((Q ^ 48 * P ^ 12 * v ^ 12) * Q ^ 3) * (2 ^ 13 * P ^ 13) := by
             rw [Nat.mul_pow]
@@ -1908,12 +1903,9 @@ theorem case2_bounds {N Q P M : Nat}
         _ < ((2 ^ 12 * N ^ 12) * (1536 ^ 3 * v ^ 12)) * (3 ^ 13 * Q ^ 26) :=
             Nat.mul_lt_mul_of_lt_of_lt (Nat.mul_lt_mul_of_lt_of_lt h12 h3) h13
         _ = (v ^ 12 * Q ^ 26) * ((2 ^ 12 * 1536 ^ 3 * 3 ^ 13) * N ^ 12) := by ac_rfl
-        _ < (v ^ 12 * Q ^ 26) * ((2 ^ 13 * 5 ^ 25) * N ^ 12) := by
-            have hcoeff : 2 ^ 12 * 1536 ^ 3 * 3 ^ 13 < 2 ^ 13 * 5 ^ 25 := by decide
-            exact Nat.mul_lt_mul_of_pos_left
-              (Nat.mul_lt_mul_of_pos_right hcoeff (Nat.pow_pos hperf.1))
-              (Nat.mul_pos (Nat.pow_pos hv_pos) (Nat.pow_pos (by omega)))
-        _ = (2 ^ 13 * v ^ 12 * Q ^ 26) * (5 ^ 25 * N ^ 12) := by ac_rfl
+        _ = (2 ^ 13 * v ^ 12 * Q ^ 26) * (C2_sharp * N ^ 12) := by
+            have hcoeff : 2 ^ 12 * 1536 ^ 3 * 3 ^ 13 = 2 ^ 13 * C2_sharp := by decide
+            rw [hcoeff]; ac_rfl
     exact Nat.lt_of_mul_lt_mul_left hmul
   · -- Subcase 2b: P ∤ Q^2 + Q + 1!
     have hP_nd_P1 : ¬ P ∣ P + 1 := fun h => by
@@ -1986,23 +1978,7 @@ theorem case2_bounds {N Q P M : Nat}
               rw [Nat.mul_pow]; rw [show (12 : Nat) = 6 + 6 by decide, Nat.pow_add P 6 6]; ac_rfl
           _ < (2 ^ 3 * N ^ 3) * (3 ^ 2 * N ^ 2) := Nat.mul_lt_mul_of_lt_of_lt h3 h2
           _ = 72 * N ^ 5 := by rw [show (5 : Nat) = 3 + 2 by decide, Nat.pow_add]; grind
-      have hpow12 : ((P * Q) ^ 25) ^ 12 < (5 ^ 25 * N ^ 12) ^ 12 := by
-        have h25 := Nat.pow_lt_pow_left hPQ12 (by decide : 25 ≠ 0)
-        rw [Nat.mul_pow 72] at h25
-        have hpow_le : ∀ (a b c d : Nat), a * b ≤ c * d → (N ^ a) ^ b ≤ (N ^ c) ^ d := by
-          intro a b c d hab; rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hperf.1 hab
-        have hNpow : (N ^ 5) ^ 25 ≤ (N ^ 12) ^ 12 := hpow_le 5 25 12 12 (by decide)
-        have hcoeff : 72 ^ 25 ≤ (5 ^ 25) ^ 12 := by
-          have hbase : 72 ≤ 5 ^ 12 := by decide
-          calc 72 ^ 25 ≤ (5 ^ 12) ^ 25 := Nat.pow_le_pow_left hbase 25
-            _ = (5 ^ 25) ^ 12 := hpow_comm 5 12 25
-        calc ((P * Q) ^ 25) ^ 12 = ((P * Q) ^ 12) ^ 25 := hpow_comm (P * Q) 25 12
-          _ < 72 ^ 25 * (N ^ 5) ^ 25 := h25
-          _ ≤ (5 ^ 25) ^ 12 * (N ^ 12) ^ 12 := Nat.mul_le_mul hcoeff hNpow
-          _ = (5 ^ 25 * N ^ 12) ^ 12 := by rw [Nat.mul_pow]
-      rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-      · exact hlt
-      · exfalso; have := Nat.pow_le_pow_left hge 12; omega
+      exact pq25_of_branch hperf.1 (by decide) hPQ12 (by decide) (by decide)
     · -- c = 1: P + 1 = 2 * m * Q, Q ∤ m => P * Q ∣ sigma M => m^2 * v * Q^5 < N, Q < 1536 * v^4!
       have hPQ_dvd : P * Q ∣ sigma M := by
         -- Cancel 2 * Q from hsig_N: sigma M * m * sigmaPow Q 2 = M * P * Q
@@ -2110,23 +2086,7 @@ theorem case2_bounds {N Q P M : Nat}
                     = Q ^ 15 * (393216 ^ 3 * 243 * (N ^ 12 * N ^ 5)) := by ac_rfl
                   _ = Q ^ 15 * (393216 ^ 3 * 243 * N ^ 17) := by rw [hN17]
         exact Nat.lt_of_mul_lt_mul_left hmul
-      have hpow39 : ((P * Q) ^ 25) ^ 39 < (5 ^ 25 * N ^ 12) ^ 39 := by
-        have h25 := Nat.pow_lt_pow_left hPQ39 (by decide : 25 ≠ 0)
-        rw [Nat.mul_pow (393216 ^ 3 * 243)] at h25
-        have hpow_le : ∀ (a b c d : Nat), a * b ≤ c * d → (N ^ a) ^ b ≤ (N ^ c) ^ d := by
-          intro a b c d hab; rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hperf.1 hab
-        have hNpow : (N ^ 17) ^ 25 ≤ (N ^ 12) ^ 39 := hpow_le 17 25 12 39 (by decide)
-        have hcoeff : (393216 ^ 3 * 243) ^ 25 ≤ (5 ^ 25) ^ 39 := by
-          have hbase : 393216 ^ 3 * 243 ≤ 5 ^ 39 := by decide
-          calc (393216 ^ 3 * 243) ^ 25 ≤ (5 ^ 39) ^ 25 := Nat.pow_le_pow_left hbase 25
-            _ = (5 ^ 25) ^ 39 := hpow_comm 5 39 25
-        calc ((P * Q) ^ 25) ^ 39 = ((P * Q) ^ 39) ^ 25 := hpow_comm (P * Q) 25 39
-          _ < (393216 ^ 3 * 243) ^ 25 * (N ^ 17) ^ 25 := h25
-          _ ≤ (5 ^ 25) ^ 39 * (N ^ 12) ^ 39 := Nat.mul_le_mul hcoeff hNpow
-          _ = (5 ^ 25 * N ^ 12) ^ 39 := by rw [Nat.mul_pow]
-      rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-      · exact hlt
-      · exfalso; have := Nat.pow_le_pow_left hge 39; omega
+      exact pq25_of_branch hperf.1 (by decide) hPQ39 (by decide) (by decide)
     · -- c = 2: P + 1 = 2 * m * Q^2 => P ∣ sigma M => m^2 * v * Q^6 < N, Q < 24 * v^2!
       rcases hP_dvd_sigM with ⟨v, hv⟩
       have hv_pos : 1 ≤ v := by
@@ -2199,33 +2159,17 @@ theorem case2_bounds {N Q P M : Nat}
             _ = Q ^ 3 * (384 ^ 3 * 3 * N ^ 7) := by
                 rw [Nat.pow_succ N 6]; ac_rfl
         exact Nat.lt_of_mul_lt_mul_left hmul
-      have hpow15 : ((P * Q) ^ 25) ^ 15 < (5 ^ 25 * N ^ 12) ^ 15 := by
-        have h25 := Nat.pow_lt_pow_left hPQ15 (by decide : 25 ≠ 0)
-        rw [Nat.mul_pow (384 ^ 3 * 3)] at h25
-        have hpow_le : ∀ (a b c d : Nat), a * b ≤ c * d → (N ^ a) ^ b ≤ (N ^ c) ^ d := by
-          intro a b c d hab; rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hperf.1 hab
-        have hNpow : (N ^ 7) ^ 25 ≤ (N ^ 12) ^ 15 := hpow_le 7 25 12 15 (by decide)
-        have hcoeff : (384 ^ 3 * 3) ^ 25 ≤ (5 ^ 25) ^ 15 := by
-          have hbase : 384 ^ 3 * 3 ≤ 5 ^ 15 := by decide
-          calc (384 ^ 3 * 3) ^ 25 ≤ (5 ^ 15) ^ 25 := Nat.pow_le_pow_left hbase 25
-            _ = (5 ^ 25) ^ 15 := hpow_comm 5 15 25
-        calc ((P * Q) ^ 25) ^ 15 = ((P * Q) ^ 15) ^ 25 := hpow_comm (P * Q) 25 15
-          _ < (384 ^ 3 * 3) ^ 25 * (N ^ 7) ^ 25 := h25
-          _ ≤ (5 ^ 25) ^ 15 * (N ^ 12) ^ 15 := Nat.mul_le_mul hcoeff hNpow
-          _ = (5 ^ 25 * N ^ 12) ^ 15 := by rw [Nat.mul_pow]
-      rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-      · exact hlt
-      · exfalso; have := Nat.pow_le_pow_left hge 15; omega
+      exact pq25_of_branch hperf.1 (by decide) hPQ15 (by decide) (by decide)
 
 /-- Helper: Case 3 (neither P nor Q is special, a_P = a_Q = 2, N = M * (P^2 * Q^2)) gives BOTH
-    `Q^21 < 24576 * N^4` AND `(P * Q)^25 < 5^25 * N^12`. -/
+    `Q^21 < 24576 * N^4` AND `(P * Q)^25 < C2_sharp * N^12`. -/
 theorem case3_bounds {N Q P M : Nat}
     (hperf : IsOddPerfect N)
     (hQ : IsPrime Q) (hQ3 : 3 ≤ Q) (hP : IsPrime P) (hQP : Q < P) (hM : 0 < M)
     (hfac : N = M * (P ^ 2 * Q ^ 2))
     (hcop_MP : Nat.gcd M (P ^ 2) = 1) (hcop_MQ : Nat.gcd M (Q ^ 2) = 1)
     (hM_lt : ∀ r, IsPrime r → r ∣ M → r < Q) :
-    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < 5 ^ 25 * N ^ 12 := by
+    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
   have hQ_odd : Q % 2 = 1 := by
     have hd : Q ∣ N := ⟨M * P ^ 2 * Q, by rw [hfac, Nat.pow_two Q]; ac_rfl⟩
     rcases hd with ⟨k, hk⟩; by_cases h : Q % 2 = 1; (· exact h)
@@ -2269,7 +2213,7 @@ theorem case3_bounds {N Q P M : Nat}
       exact Nat.mul_lt_mul_of_pos_left (sigmaPow_gt_pow (by decide)) (Nat.pow_pos (by omega))
     omega
   -- Helper: from Q^6 < 2*N (and P^4 < 2*N), get BOTH bounds!
-  have hfrom_Q6 : Q ^ 6 < 2 * N → Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < 5 ^ 25 * N ^ 12 := by
+  have hfrom_Q6 : Q ^ 6 < 2 * N → Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
     intro hQ6
     refine ⟨p2_of_pow6_lt_2N hperf.1 hQ6, ?_⟩
     have hPQ12 : (P * Q) ^ 12 < 32 * N ^ 5 := by
@@ -2279,21 +2223,7 @@ theorem case3_bounds {N Q P M : Nat}
       calc (P * Q) ^ 12 = P ^ 12 * Q ^ 12 := Nat.mul_pow P Q 12
         _ < (2 ^ 3 * N ^ 3) * (2 ^ 2 * N ^ 2) := Nat.mul_lt_mul_of_lt_of_lt h3 h2
         _ = 32 * N ^ 5 := by rw [show (5 : Nat) = 3 + 2 by decide, Nat.pow_add]; grind
-    have hpow12 : ((P * Q) ^ 25) ^ 12 < (5 ^ 25 * N ^ 12) ^ 12 := by
-      have h25 := Nat.pow_lt_pow_left hPQ12 (by decide : 25 ≠ 0)
-      rw [Nat.mul_pow 32, ← Nat.pow_mul N] at h25
-      have hNpow : N ^ (5 * 25) ≤ N ^ (12 * 12) := Nat.pow_le_pow_right hperf.1 (by decide)
-      have hcoeff : 32 ^ 25 ≤ (5 ^ 25) ^ 12 := by
-        have hbase : 32 ≤ 5 ^ 12 := by decide
-        calc 32 ^ 25 ≤ (5 ^ 12) ^ 25 := Nat.pow_le_pow_left hbase 25
-          _ = (5 ^ 25) ^ 12 := hpow_comm 5 12 25
-      calc ((P * Q) ^ 25) ^ 12 = ((P * Q) ^ 12) ^ 25 := hpow_comm (P * Q) 25 12
-        _ < 32 ^ 25 * N ^ (5 * 25) := h25
-        _ ≤ (5 ^ 25) ^ 12 * N ^ (12 * 12) := Nat.mul_le_mul hcoeff hNpow
-        _ = (5 ^ 25 * N ^ 12) ^ 12 := by rw [Nat.mul_pow, ← Nat.pow_mul N 12 12]
-    rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-    · exact hlt
-    · exfalso; have := Nat.pow_le_pow_left hge 12; omega
+    exact pq25_of_branch hperf.1 (by decide) hPQ12 (by decide) (by decide)
   -- Note: sigmaPow P 2 and sigmaPow Q 2 are both odd, so 2 ∣ sigma M!
   have h2_dvd_sigM : 2 ∣ sigma M := by
     have hodd_P : sigmaPow P 2 % 2 = 1 := sigmaPow_even_odd hP_odd 1
@@ -2418,21 +2348,7 @@ theorem case3_bounds {N Q P M : Nat}
                   have : 96 ^ 2 = 9216 := by decide
                   rw [this]; ac_rfl
           exact Nat.lt_of_mul_lt_mul_left hmul
-        have hpow11 : ((P * Q) ^ 25) ^ 11 < (5 ^ 25 * N ^ 12) ^ 11 := by
-          have h25 := Nat.pow_lt_pow_left hPQ11 (by decide : 25 ≠ 0)
-          rw [Nat.mul_pow 9216, ← Nat.pow_mul N] at h25
-          have hNpow : N ^ (4 * 25) ≤ N ^ (12 * 11) := Nat.pow_le_pow_right hperf.1 (by decide)
-          have hcoeff : 9216 ^ 25 ≤ (5 ^ 25) ^ 11 := by
-            have hbase : 9216 ≤ 5 ^ 11 := by decide
-            calc 9216 ^ 25 ≤ (5 ^ 11) ^ 25 := Nat.pow_le_pow_left hbase 25
-              _ = (5 ^ 25) ^ 11 := hpow_comm 5 11 25
-          calc ((P * Q) ^ 25) ^ 11 = ((P * Q) ^ 11) ^ 25 := hpow_comm (P * Q) 25 11
-            _ < 9216 ^ 25 * N ^ (4 * 25) := h25
-            _ ≤ (5 ^ 25) ^ 11 * N ^ (12 * 11) := Nat.mul_le_mul hcoeff hNpow
-            _ = (5 ^ 25 * N ^ 12) ^ 11 := by rw [Nat.mul_pow, ← Nat.pow_mul N 12 11]
-        rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-        · exact hlt
-        · exfalso; have := Nat.pow_le_pow_left hge 11; omega
+        exact pq25_of_branch hperf.1 (by decide) hPQ11 (by decide) (by decide)
       · -- Subcase 3c(i): Q ∥ sigmaPow P 2 => 2 * P * Q ∣ sigma M => Q^6 < 2*N!
         rcases hQ_dvd with ⟨u', hu'⟩
         have hu'_pos : 1 ≤ u' := by
@@ -2580,14 +2496,12 @@ theorem second_largest_and_product_bounds {N Q P aQ aP M : Nat}
               (aP % 4 = 1 ∧ 2 ≤ aQ ∧ aQ % 2 = 0) ∨
               (2 ≤ aQ ∧ aQ % 2 = 0 ∧ 2 ≤ aP ∧ aP % 2 = 0))
     (hP3_3N : P ^ 3 < 3 * N) :
-    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < 5 ^ 25 * N ^ 12 := by
+    Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
   have hP3 : 3 ≤ P := by omega
   have hcop_QP : Nat.gcd (Q ^ aQ) (P ^ aP) = 1 :=
     Nat.Coprime.pow_left aQ (Nat.Coprime.pow_right aP (prime_coprime_of_ne hQ hP (by omega)))
-  have hpow_comm : ∀ (a m n : Nat), (a ^ m) ^ n = (a ^ n) ^ m := fun a m n => by
-    rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm]
   -- Helper: from Q^8 < 2*N (and P^3 < 3*N), get BOTH bounds!
-  have hfrom_Q8 : Q ^ 8 < 2 * N → Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < 5 ^ 25 * N ^ 12 := by
+  have hfrom_Q8 : Q ^ 8 < 2 * N → Q ^ 21 < 24576 * N ^ 4 ∧ (P * Q) ^ 25 < C2_sharp * N ^ 12 := by
     intro hQ8
     refine ⟨?_, ?_⟩
     · have h3 := Nat.pow_lt_pow_left hQ8 (by decide : 3 ≠ 0)
@@ -2607,23 +2521,7 @@ theorem second_largest_and_product_bounds {N Q P aQ aP M : Nat}
           _ = 52488 * N ^ 11 := by
               have h52 : 3 ^ 8 * 2 ^ 3 = 52488 := by decide
               rw [show (11 : Nat) = 8 + 3 by decide, Nat.pow_add, ← h52]; ac_rfl
-      have hpow24 : ((P * Q) ^ 25) ^ 24 < (5 ^ 25 * N ^ 12) ^ 24 := by
-        have h25 := Nat.pow_lt_pow_left hPQ24 (by decide : 25 ≠ 0)
-        rw [Nat.mul_pow 52488] at h25
-        have hpow_le : ∀ (a b c d : Nat), a * b ≤ c * d → (N ^ a) ^ b ≤ (N ^ c) ^ d := by
-          intro a b c d hab; rw [← Nat.pow_mul, ← Nat.pow_mul]; exact Nat.pow_le_pow_right hperf.1 hab
-        have hNpow : (N ^ 11) ^ 25 ≤ (N ^ 12) ^ 24 := hpow_le 11 25 12 24 (by decide)
-        have hcoeff : 52488 ^ 25 ≤ (5 ^ 25) ^ 24 := by
-          have hbase : 52488 ≤ 5 ^ 24 := by decide
-          calc 52488 ^ 25 ≤ (5 ^ 24) ^ 25 := Nat.pow_le_pow_left hbase 25
-            _ = (5 ^ 25) ^ 24 := hpow_comm 5 24 25
-        calc ((P * Q) ^ 25) ^ 24 = ((P * Q) ^ 24) ^ 25 := hpow_comm (P * Q) 25 24
-          _ < 52488 ^ 25 * (N ^ 11) ^ 25 := h25
-          _ ≤ (5 ^ 25) ^ 24 * (N ^ 12) ^ 24 := Nat.mul_le_mul hcoeff hNpow
-          _ = (5 ^ 25 * N ^ 12) ^ 24 := by rw [Nat.mul_pow]
-      rcases Nat.lt_or_ge ((P * Q) ^ 25) (5 ^ 25 * N ^ 12) with hlt | hge
-      · exact hlt
-      · exfalso; have := Nat.pow_le_pow_left hge 24; omega
+      exact pq25_of_branch hperf.1 (by decide) hPQ24 (by decide) (by decide)
   -- Helper: if `aP ≥ 4`, then `P^8 < 2*N` (and hence `Q^8 < 2*N`)!
   have hQ8_of_aP4 : 4 ≤ aP → Q ^ 8 < 2 * N := by
     intro haP4
@@ -2744,77 +2642,41 @@ theorem split_S_part {m S R : Nat} (hm : 0 < m) (_hS : 0 < S)
           _ = 1 * D' := (Nat.one_mul D').symm
           _ ≤ p * D' := Nat.mul_le_mul_right D' (by have := hp.1; omega)
 
-/-- Theorem 3 (Uniform Bound on the j-th Largest Prime Factor for ALL `j ≥ 3`):
-    Let `N = S * M` be an odd perfect number with `gcd S M = 1`, `M > 1`, where `S` is the
-    product of the `j ≥ 3` largest prime-power components (all primes `≥ R ≥ 3`, every prime
-    dividing `M` strictly `< R`, ratio bound `sigma S * (R - 1)^j < S * R^j`).
-    Suppose the total exponent sum `E` of `S` satisfies either:
-    - Case A: `R^(2*j + 1) < S` (exponent sum `≥ 2*j + 1`), OR
-    - Case B: `R^(2*j) < S` (exponent sum `= 2*j`), OR
-    - Case C: `R^(2*j - 1) < S` (exponent sum `= 2*j - 1`).
+/-- Unified Theorem 3 (`j`-th largest prime factor, `j ≥ 3`):
+    Let `N = M * S` be an odd perfect number where `S` is the block of the top `j ≥ 3` prime powers
+    (`R = P_j(N) ≥ 3`, `M > 1`, `S > 1`, every prime dividing `S` is `≥ R`, every prime dividing `M`
+    is `< R`, ratio bound `sigma S * (R - 1)^j < S * R^j`, and `R^(2*j - 1) ≤ S`).
     Then unconditionally:
-      `R^(4*j + 1) < 16 * j * (j + 1) * N^2`  (and `R^(4*j + 1) < 2^(4*j + 1) * N^2`). -/
+      `R^(4*j + 1) < 16 * j * (j + 1) * N^2`.
+    Proof (unified single-pass argument): since `S < sigma S < 2*S`, `gcd(S, sigma M) > 1`, so some
+    prime `P_* ∣ gcd(S, sigma M)` satisfies `P_* ≥ R`. Setting `v = sigma M / P_*` and extracting a
+    component `r₁^e₁ ∥ M` supplying `P_*` leaves `M₀ ≤ v`, so Lemma 2.4 gives `R < 4*j*(j+1)*v^2`;
+    meanwhile `v * R^(2*j) ≤ (v * P_*) * S = sigma M * S < 2 * M * S = 2 * N`. Eliminating `v^2`
+    yields `R^(4*j + 1) < 16 * j * (j + 1) * N^2`. -/
 theorem jth_largest_prime_bound {N S M R j : Nat}
     (hperf : IsOddPerfect N)
-    (hj : 3 ≤ j) (hR3 : 3 ≤ R) (hM : 1 < M) (hS : 1 < S)
+    (hj : 3 ≤ j) (_hR3 : 3 ≤ R) (hM : 1 < M) (hS : 1 < S)
     (hfac : N = M * S) (hcop_MS : Nat.gcd M S = 1)
     (hS_ge : ∀ p, IsPrime p → p ∣ S → R ≤ p)
     (hM_lt : ∀ r, IsPrime r → r ∣ M → r < R)
     (hS_rat : sigma S * (R - 1) ^ j < S * R ^ j)
-    (hS_lb : R ^ (2 * j + 1) ≤ S ∨ R ^ (2 * j) ≤ S ∨ R ^ (2 * j - 1) ≤ S) :
+    (hS_lb : R ^ (2 * j - 1) ≤ S) :
     R ^ (4 * j + 1) < 16 * j * (j + 1) * N ^ 2 := by
   have hM_pos : 0 < M := by omega
   have hS_pos : 0 < S := by omega
-  have hR_pos : 0 < R := by omega
   have hsig_N : sigma M * sigma S = 2 * (M * S) := by
     rw [← sigma_mul_coprime hM_pos hS_pos hcop_MS, ← hfac]; exact hperf.2.2
-  -- Helper: from `R^(2*j + 1) < c * N` with `c^2 ≤ 16 * j * (j + 1)`, get target!
-  have hfrom_2j1 : ∀ c, R ^ (2 * j + 1) < c * N → c ^ 2 ≤ 16 * j * (j + 1) →
-      R ^ (4 * j + 1) < 16 * j * (j + 1) * N ^ 2 := by
-    intro c hlt hc
-    have h2 := Nat.pow_lt_pow_left hlt (by decide : 2 ≠ 0)
-    rw [← Nat.pow_mul, Nat.mul_pow] at h2
-    have h4j : (2 * j + 1) * 2 = 4 * j + 2 := by omega
-    rw [h4j] at h2
-    have hRle : R ^ (4 * j + 1) ≤ R ^ (4 * j + 2) := Nat.pow_le_pow_right hR_pos (by omega)
-    calc R ^ (4 * j + 1) ≤ R ^ (4 * j + 2) := hRle
-      _ < c ^ 2 * N ^ 2 := h2
-      _ ≤ 16 * j * (j + 1) * N ^ 2 := Nat.mul_le_mul_right _ hc
-  rcases hS_lb with hA | hB | hC
-  · -- Case A: R^(2*j + 1) ≤ S < M * S = N
-    have hlt : R ^ (2 * j + 1) < 1 * N := by
-      rw [Nat.one_mul, hfac]
-      calc R ^ (2 * j + 1) ≤ S := hA
-        _ = 1 * S := (Nat.one_mul S).symm
-        _ < M * S := Nat.mul_lt_mul_of_pos_right hM hS_pos
-    exact hfrom_2j1 1 hlt (by have := Nat.mul_pos (by omega : 0 < 16 * j) (by omega : 0 < j + 1); omega)
-  · -- Case B: R^(2*j) ≤ S, Step-0 gap gives R < 2 * j * M => R^(2*j + 1) < 2 * j * N
-    have hR_lt : R < 2 * j * M :=
-      abundancy_gap_step0 hperf hM_pos hS (by omega) (by omega) hfac hcop_MS hS_rat
-    have hlt : R ^ (2 * j + 1) < (2 * j) * N := by
-      rw [Nat.pow_succ, hfac]
-      calc R ^ (2 * j) * R < S * (2 * j * M) :=
-            Nat.mul_lt_mul_of_le_of_lt hB hR_lt (by omega)
-        _ = (2 * j) * (M * S) := by ac_rfl
-    have hc : (2 * j) ^ 2 ≤ 16 * j * (j + 1) := by rw [Nat.pow_two]; grind
-    exact hfrom_2j1 (2 * j) hlt hc
-  · -- Case C: R^(2*j - 1) ≤ S; split sigma M = v * D with gcd(v, S) = 1
-    rcases split_S_part (sigma_pos hM_pos) hS_pos hS_ge with ⟨v, D, hv_pos, hD_pos, hsig_M, hcop_vS, hD_cases⟩
-    have hsigM_lt_2M : sigma M < 2 * M := proper_divisor_deficient hperf hM_pos hS hfac hcop_MS
-    have hsigS_lt_2S : sigma S < 2 * S :=
-      proper_divisor_deficient hperf hS_pos hM (by rw [hfac, Nat.mul_comm]) (Nat.Coprime.symm hcop_MS)
-    rcases hD_cases with rfl | ⟨hDp, hDS, hDR⟩ | hDR2
-    · -- D = 1 is impossible: then gcd(sigma M, S) = 1, so S ∣ sigma S, Wait: 2*S*M = sigma S * sigma M =>
-      -- actually S ∣ sigma S * v with gcd(S, v) = 1 => S ∣ sigma S, wait: if 2 ∣ sigma S then S ∣ (sigma S / 2) =>
-      -- sigma S ≥ 2 * S, contradicting sigma S < 2 * S! Wait: what if 2 ∤ sigma S?
-      -- Even simpler: S is odd (since S ∣ N and N is odd), so gcd(S, 2) = 1, wait:
-      -- S ∣ 2 * M * S = sigma M * sigma S = v * sigma S, and gcd(S, v) = 1 => S ∣ sigma S!
-      -- Wait: if S ∣ sigma S and sigma S < 2 * S, then sigma S = S, contradicting S < sigma S (sigma_gt_self)!
-      exfalso
-      rw [Nat.mul_one] at hsig_M
+  have hsigM_lt_2M : sigma M < 2 * M := proper_divisor_deficient hperf hM_pos hS hfac hcop_MS
+  have hsigS_lt_2S : sigma S < 2 * S :=
+    proper_divisor_deficient hperf hS_pos hM (by rw [hfac, Nat.mul_comm]) (Nat.Coprime.symm hcop_MS)
+  -- Step 1: gcd(S, sigma M) > 1, else S ∣ sigma S contradicts S < sigma S < 2*S.
+  have hgcd_gt1 : 2 ≤ Nat.gcd S (sigma M) := by
+    have hg_pos : 0 < Nat.gcd S (sigma M) := Nat.gcd_pos_of_pos_left (sigma M) hS_pos
+    by_cases h1 : Nat.gcd S (sigma M) = 1
+    · exfalso
       have hS_dvd_sigS : S ∣ sigma S := by
-        have h1 : S ∣ v * sigma S := ⟨2 * M, by rw [← hsig_M, hsig_N]; ac_rfl⟩
-        exact Nat.Coprime.dvd_of_dvd_mul_left (Nat.Coprime.symm hcop_vS) h1
+        have hdiv : S ∣ sigma M * sigma S := ⟨2 * M, by rw [hsig_N]; ac_rfl⟩
+        exact Nat.Coprime.dvd_of_dvd_mul_left h1 hdiv
       rcases hS_dvd_sigS with ⟨k, hk⟩
       have hS_lt := sigma_gt_self hS
       have hk_ge2 : 2 ≤ k := by
@@ -2824,73 +2686,72 @@ theorem jth_largest_prime_bound {N S M R j : Nat}
         rw [hk]; calc 2 * S = S * 2 := by ac_rfl
           _ ≤ S * k := Nat.mul_le_mul_left S hk_ge2
       omega
-    · -- Subcase C2: D = P_* is a single prime ≥ R with sigma M = v * P_*!
-      -- Extract the single component r₁^e₁ ∥ M with P_* ∣ sigmaPow r₁ e₁:
-      have hdvd_P : D ∣ sigma M := ⟨v, by rw [hsig_M, Nat.mul_comm]⟩
-      rcases component_extract_prime hDp hM_pos hdvd_P with ⟨r₁, e₁, M₀, hr₁, he₁, hM₀, hMM₀, hcop_M₀r₁, _, hD_r₁⟩
-      have hr₁_dvd_M : r₁ ∣ M := by
-        rw [hMM₀]
-        exact Nat.dvd_trans ⟨r₁ ^ (e₁ - 1), by rw [Nat.mul_comm, ← Nat.pow_succ]; exact congrArg (r₁ ^ ·) (by omega)⟩
-          (Nat.dvd_mul_left _ _)
-      have hr₁_lt : r₁ < R := hM_lt r₁ hr₁ hr₁_dvd_M
-      have hr₁_odd : r₁ % 2 = 1 := by
-        have hdN : r₁ ∣ N := Nat.dvd_trans hr₁_dvd_M ⟨S, hfac⟩
-        rcases hdN with ⟨k, hk⟩; by_cases h : r₁ % 2 = 1; (· exact h)
-        exfalso; have h0 : r₁ % 2 = 0 := by omega
-        have : N % 2 = 0 := by rw [hk, Nat.mul_mod, h0, Nat.zero_mul]
-        have := hperf.2.1; omega
-      have hr₁3 : 3 ≤ r₁ := odd_prime_ge_three hr₁ hr₁_odd
-      have hM₀_le_v : M₀ ≤ v := by
-        have hsig_split : sigma M₀ * sigmaPow r₁ e₁ = v * D := by
-          rw [← hsig_M, hMM₀, sigma_mul_coprime hM₀ (Nat.pow_pos (by omega)) hcop_M₀r₁, sigma_prime_pow hr₁ e₁]
-        rcases hD_r₁ with ⟨k, hk⟩
-        rw [hk] at hsig_split
-        have hd_v : sigma M₀ ∣ v := by
-          have h1 : D * (sigma M₀ * k) = D * v := by
-            calc D * (sigma M₀ * k) = sigma M₀ * (D * k) := by ac_rfl
-              _ = v * D := hsig_split
-              _ = D * v := by ac_rfl
-          exact ⟨k, (Nat.mul_left_cancel hD_pos h1).symm⟩
-        exact Nat.le_trans (sigma_ge_self hM₀) (Nat.le_of_dvd hv_pos hd_v)
-      have hcop_M₀S : Nat.gcd M₀ S = 1 := (Nat.coprime_mul_iff_left.mp (hMM₀ ▸ hcop_MS)).1
-      have hcop_r1S : Nat.gcd (r₁ ^ e₁) S = 1 := (Nat.coprime_mul_iff_left.mp (hMM₀ ▸ hcop_MS)).2
-      have hstep := abundancy_gap_step1 hperf hM₀ hS (by omega : 2 ≤ j) hr₁ hr₁3 he₁ hr₁_lt hDR hD_r₁
-        (by rw [hfac, hMM₀]) hcop_M₀r₁ hcop_M₀S hcop_r1S hS_rat
-      have hR_v2 : R < 4 * j * (j + 1) * v ^ 2 :=
-        Nat.lt_of_lt_of_le hstep.2.2 (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hM₀_le_v 2))
-      have hvR2j : v * R ^ (2 * j) < 2 * N := by
-        have hvR_2M : v * R < 2 * M := by
-          calc v * R ≤ v * D := Nat.mul_le_mul_left v hDR
-            _ = sigma M := hsig_M.symm
-            _ < 2 * M := hsigM_lt_2M
-        have hexp : 2 * j = (2 * j - 1) + 1 := by omega
-        calc v * R ^ (2 * j) = v * R ^ ((2 * j - 1) + 1) := congrArg (fun k => v * R ^ k) hexp
-          _ = (v * R) * R ^ (2 * j - 1) := by rw [Nat.pow_succ]; ac_rfl
-          _ < (2 * M) * S := Nat.mul_lt_mul_of_lt_of_le hvR_2M hC (by omega)
-          _ = 2 * N := by rw [hfac]; ac_rfl
-      have h2 := Nat.pow_lt_pow_left hvR2j (by decide : 2 ≠ 0)
-      rw [Nat.mul_pow, ← Nat.pow_mul, Nat.mul_pow] at h2
-      have hmul : v ^ 2 * R ^ (4 * j + 1) < v ^ 2 * (16 * j * (j + 1) * N ^ 2) := by
-        calc v ^ 2 * R ^ (4 * j + 1) = R * (v ^ 2 * R ^ (2 * j * 2)) := by
-              have h4j : 4 * j + 1 = 2 * j * 2 + 1 := by omega
-              rw [h4j, Nat.pow_succ R (2 * j * 2)]; ac_rfl
-          _ < (4 * j * (j + 1) * v ^ 2) * (2 ^ 2 * N ^ 2) := Nat.mul_lt_mul_of_lt_of_lt hR_v2 h2
-          _ = v ^ 2 * (16 * j * (j + 1) * N ^ 2) := by grind
-      exact Nat.lt_of_mul_lt_mul_left hmul
-    · -- Subcase C1: R^2 ≤ D => R^(2*j + 1) < 2 * N!
-      have hR2_2M : R ^ 2 < 2 * M := by
-        calc R ^ 2 ≤ D := hDR2
-          _ = 1 * D := (Nat.one_mul D).symm
-          _ ≤ v * D := Nat.mul_le_mul_right D hv_pos
-          _ = sigma M := hsig_M.symm
-          _ < 2 * M := hsigM_lt_2M
-      have hlt : R ^ (2 * j + 1) < 2 * N := by
-        have hexp : 2 * j + 1 = (2 * j - 1) + 2 := by omega
-        calc R ^ (2 * j + 1) = R ^ 2 * R ^ (2 * j - 1) := by rw [hexp, Nat.pow_add]; ac_rfl
-          _ < (2 * M) * S := Nat.mul_lt_mul_of_lt_of_le hR2_2M hC (by omega)
-          _ = 2 * N := by rw [hfac]; ac_rfl
-      have hc : 2 ^ 2 ≤ 16 * j * (j + 1) := by grind
-      exact hfrom_2j1 2 hlt hc
+    · omega
+  -- Step 2: pick any prime P_* ∣ gcd(S, sigma M); then P_* ≥ R and sigma M = v * P_*.
+  rcases exists_prime_dvd hgcd_gt1 with ⟨P_star, hDp, hPgcd⟩
+  have hDS : P_star ∣ S := Nat.dvd_trans hPgcd (Nat.gcd_dvd_left S (sigma M))
+  have hdvd_P : P_star ∣ sigma M := Nat.dvd_trans hPgcd (Nat.gcd_dvd_right S (sigma M))
+  have hDR : R ≤ P_star := hS_ge P_star hDp hDS
+  have hD_pos : 0 < P_star := by have := hDp.1; omega
+  rcases hdvd_P with ⟨v, hv_eq⟩
+  have hsig_M : sigma M = v * P_star := by rw [hv_eq, Nat.mul_comm]
+  have hv_pos : 0 < v := by
+    rcases Nat.eq_zero_or_pos v with rfl | h
+    · have := sigma_pos hM_pos; rw [hsig_M, Nat.zero_mul] at this; omega
+    · exact h
+  -- Step 3: extract a single component r₁^e₁ ∥ M supplying P_*; then M₀ ≤ v.
+  rcases component_extract_prime hDp hM_pos ⟨v, hv_eq⟩ with
+    ⟨r₁, e₁, M₀, hr₁, he₁, hM₀, hMM₀, hcop_M₀r₁, _, hD_r₁⟩
+  have hr₁_dvd_M : r₁ ∣ M := by
+    rw [hMM₀]
+    exact Nat.dvd_trans ⟨r₁ ^ (e₁ - 1), by rw [Nat.mul_comm, ← Nat.pow_succ]; exact congrArg (r₁ ^ ·) (by omega)⟩
+      (Nat.dvd_mul_left _ _)
+  have hr₁_lt : r₁ < R := hM_lt r₁ hr₁ hr₁_dvd_M
+  have hr₁_odd : r₁ % 2 = 1 := by
+    have hdN : r₁ ∣ N := Nat.dvd_trans hr₁_dvd_M ⟨S, hfac⟩
+    rcases hdN with ⟨k, hk⟩; by_cases h : r₁ % 2 = 1; (· exact h)
+    exfalso; have h0 : r₁ % 2 = 0 := by omega
+    have : N % 2 = 0 := by rw [hk, Nat.mul_mod, h0, Nat.zero_mul]
+    have := hperf.2.1; omega
+  have hr₁3 : 3 ≤ r₁ := odd_prime_ge_three hr₁ hr₁_odd
+  have hM₀_le_v : M₀ ≤ v := by
+    have hsig_split : sigma M₀ * sigmaPow r₁ e₁ = v * P_star := by
+      rw [← hsig_M, hMM₀, sigma_mul_coprime hM₀ (Nat.pow_pos (by omega)) hcop_M₀r₁, sigma_prime_pow hr₁ e₁]
+    rcases hD_r₁ with ⟨k, hk⟩
+    rw [hk] at hsig_split
+    have hd_v : sigma M₀ ∣ v := by
+      have h1 : P_star * (sigma M₀ * k) = P_star * v := by
+        calc P_star * (sigma M₀ * k) = sigma M₀ * (P_star * k) := by ac_rfl
+          _ = v * P_star := hsig_split
+          _ = P_star * v := by ac_rfl
+      exact ⟨k, (Nat.mul_left_cancel hD_pos h1).symm⟩
+    exact Nat.le_trans (sigma_ge_self hM₀) (Nat.le_of_dvd hv_pos hd_v)
+  have hcop_M₀S : Nat.gcd M₀ S = 1 := (Nat.coprime_mul_iff_left.mp (hMM₀ ▸ hcop_MS)).1
+  have hcop_r1S : Nat.gcd (r₁ ^ e₁) S = 1 := (Nat.coprime_mul_iff_left.mp (hMM₀ ▸ hcop_MS)).2
+  -- Step 4: 1-step abundancy gap gives R < 4*j*(j+1)*v^2, and v*R^(2*j) < 2*N eliminates v^2.
+  have hstep := abundancy_gap_step1 hperf hM₀ hS (by omega : 2 ≤ j) hr₁ hr₁3 he₁ hr₁_lt hDR hD_r₁
+    (by rw [hfac, hMM₀]) hcop_M₀r₁ hcop_M₀S hcop_r1S hS_rat
+  have hR_v2 : R < 4 * j * (j + 1) * v ^ 2 :=
+    Nat.lt_of_lt_of_le hstep.2.2 (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hM₀_le_v 2))
+  have hvR2j : v * R ^ (2 * j) < 2 * N := by
+    have hvR_2M : v * R < 2 * M := by
+      calc v * R ≤ v * P_star := Nat.mul_le_mul_left v hDR
+        _ = sigma M := hsig_M.symm
+        _ < 2 * M := hsigM_lt_2M
+    have hexp : 2 * j = (2 * j - 1) + 1 := by omega
+    calc v * R ^ (2 * j) = v * R ^ ((2 * j - 1) + 1) := congrArg (fun k => v * R ^ k) hexp
+      _ = (v * R) * R ^ (2 * j - 1) := by rw [Nat.pow_succ]; ac_rfl
+      _ < (2 * M) * S := Nat.mul_lt_mul_of_lt_of_le hvR_2M hS_lb (by omega)
+      _ = 2 * N := by rw [hfac]; ac_rfl
+  have h2 := Nat.pow_lt_pow_left hvR2j (by decide : 2 ≠ 0)
+  rw [Nat.mul_pow, ← Nat.pow_mul, Nat.mul_pow] at h2
+  have hmul : v ^ 2 * R ^ (4 * j + 1) < v ^ 2 * (16 * j * (j + 1) * N ^ 2) := by
+    calc v ^ 2 * R ^ (4 * j + 1) = R * (v ^ 2 * R ^ (2 * j * 2)) := by
+          have h4j : 4 * j + 1 = 2 * j * 2 + 1 := by omega
+          rw [h4j, Nat.pow_succ R (2 * j * 2)]; ac_rfl
+      _ < (4 * j * (j + 1) * v ^ 2) * (2 ^ 2 * N ^ 2) := Nat.mul_lt_mul_of_lt_of_lt hR_v2 h2
+      _ = v ^ 2 * (16 * j * (j + 1) * N ^ 2) := by grind
+  exact Nat.lt_of_mul_lt_mul_left hmul
 
 /-- Corollary: `16 * j * (j + 1) < 2^(4*j + 1)` for all `j ≥ 3`, so `P_j(N) < 2 * N^(2/(4*j + 1))`. -/
 theorem coeff_lt_two_pow {j : Nat} (hj : 3 ≤ j) : 16 * j * (j + 1) < 2 ^ (4 * j + 1) := by
@@ -2916,7 +2777,7 @@ theorem third_largest_prime_bound {N S M R : Nat}
     (hS_ge : ∀ p, IsPrime p → p ∣ S → R ≤ p)
     (hM_lt : ∀ r, IsPrime r → r ∣ M → r < R)
     (hS_rat : sigma S * (R - 1) ^ 3 < S * R ^ 3)
-    (hS_lb : R ^ 7 ≤ S ∨ R ^ 6 ≤ S ∨ R ^ 5 ≤ S) :
+    (hS_lb : R ^ 5 ≤ S) :
     R ^ 13 < 192 * N ^ 2 := by
   have := jth_largest_prime_bound (j := 3) hperf (by decide) hR3 hM hS hfac hcop_MS hS_ge hM_lt hS_rat hS_lb
   simpa using this
@@ -2929,7 +2790,7 @@ theorem fourth_largest_prime_bound {N S M R : Nat}
     (hS_ge : ∀ p, IsPrime p → p ∣ S → R ≤ p)
     (hM_lt : ∀ r, IsPrime r → r ∣ M → r < R)
     (hS_rat : sigma S * (R - 1) ^ 4 < S * R ^ 4)
-    (hS_lb : R ^ 9 ≤ S ∨ R ^ 8 ≤ S ∨ R ^ 7 ≤ S) :
+    (hS_lb : R ^ 7 ≤ S) :
     R ^ 17 < 320 * N ^ 2 := by
   have := jth_largest_prime_bound (j := 4) hperf (by decide) hR3 hM hS hfac hcop_MS hS_ge hM_lt hS_rat hS_lb
   simpa using this
