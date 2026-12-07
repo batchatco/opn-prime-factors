@@ -58,10 +58,12 @@ def check_table1_and_theorem1():
         (Fraction(4, 21), 19048),
         (Fraction(1, 2), 50000),
         (Fraction(12, 25), 48000),
+        (Fraction(3, 5), 60000),
+        (Fraction(14, 25), 56000),
         (Fraction(1, 6), 16667),
-        (Fraction(2, 13), 15385),
+        (Fraction(1, 7), 14286),
         (Fraction(1, 8), 12500),
-        (Fraction(2, 17), 11765),
+        (Fraction(1, 9), 11111),
     ]
     for frac, r5 in table1_exps:
         if frac.denominator in (2, 5, 8, 25):
@@ -134,29 +136,51 @@ def check_theorem2_table2():
 
 
 def check_theorem3_pj():
-    """Verify Theorem 1.3 for 3 <= j < 500, decimal brackets for j = 3, 4, and crossovers T_j."""
-    for j in range(3, 500):
-        C = 16 * j * (j + 1)
-        assert C < 2 ** (4 * j + 1)
+    """Verify v2 Theorem 1.3 (P_j^(2j+1) < 8*j*N) for 2 <= j < 500, brackets, and crossovers T_j."""
+    for j in range(2, 500):
+        assert 8 * j < 2 ** (2 * j + 1)
 
-    # j = 3: 1.4984 < 192^(1/13) < 1.4985 < 1.50
-    assert Fraction(14984, 10000) ** 13 < 192 < Fraction(14985, 10000) ** 13
-    assert 192 < Fraction(150, 100) ** 13
-    # j = 4: 1.4039 < 320^(1/17) < 1.4040 < 1.41
-    assert Fraction(14039, 10000) ** 17 < 320 < Fraction(14040, 10000) ** 17
-    assert 320 < Fraction(141, 100) ** 17
+    # j = 3: 1.5746 < 24^(1/7) < 1.5747 < 1.58
+    assert Fraction(15746, 10000) ** 7 < 24 < Fraction(15747, 10000) ** 7
+    assert 24 < Fraction(158, 100) ** 7
+    # j = 4: 1.4697 < 32^(1/9) < 1.4698 < 1.47
+    assert Fraction(14697, 10000) ** 9 < 32 < Fraction(14698, 10000) ** 9
+    assert 32 < Fraction(147, 100) ** 9
 
-    # Exact crossover T_j = (16*j*(j+1))^(2j) / 2^(4j+1) = (4*j*(j+1))^(2j) / 2:
+    # Exact crossover T_j = (8*j)^(2j) / 2^(2j+1) = (4*j)^(2j) / 2:
     def T(j):
-        val = Fraction((4 * j * (j + 1)) ** (2 * j), 2)
-        assert val == Fraction((16 * j * (j + 1)) ** (2 * j), 2 ** (4 * j + 1))
+        val = Fraction((4 * j) ** (2 * j), 2)
+        assert val == Fraction((8 * j) ** (2 * j), 2 ** (2 * j + 1))
         return val
 
-    assert_rounded_dec(T(3) / 10**9, 2, 612)
-    assert T(151) < 10 ** 1500 < T(152)
-    assert_rounded_dec(T(151) / 10**1498, 2, 308)
-    assert_rounded_dec(T(152) / 10**1510, 2, 142)
-    print("[PASS] Check 4: Theorem 1.3 verified (3 <= j < 500, T_3=6.12e9, T_151=3.08e1498 < 10^1500 < T_152=1.42e1510).")
+    assert T(3) == 1492992
+    assert_rounded_dec(T(3) / 10**6, 2, 149)
+    assert T(250) == 5 * (10 ** 1499)
+    assert T(250) < 10 ** 1500 < T(251)
+    assert_rounded_dec(T(251) / 10**1506, 2, 371)
+    print("[PASS] Check 4: v2 Theorem 1.3 verified (2 <= j < 500, T_3=1,492,992, T_250=5e1499 < 10^1500 < T_251=3.71e1506).")
+
+
+def check_theorem4_p1p2p3():
+    """Verify v2 Theorem 1.4 ((P_1*P_2*P_3)^25 < 5^25 * N^14) constants, branches, and crossover."""
+    C2 = (2 ** 11) * 3 * (1536 ** 3)
+    # Exact 75th-power bottleneck constant in Branch 3b:
+    assert ((192 ** 15) * (81 ** 5) * C2) % (16 ** 5) == 0
+    C3_75 = ((192 ** 15) * (81 ** 5) * C2) // (16 ** 5)
+    assert C3_75 < 5 ** 75
+    assert Fraction(48038, 10000) ** 75 < C3_75 < Fraction(48039, 10000) ** 75
+    assert C3_75 < Fraction(481, 100) ** 75
+
+    # All 4 branches beat 5^25:
+    assert (6 ** 25) * (16 ** 5) * (4 ** 25) < 5 ** 75        # Branch 1 (c^2 | N)
+    assert (6 ** 75) * (3 ** 25) * (4 ** 225) < 5 ** 375      # Branch 2 (e_a >= 4 or e_b >= 4)
+    assert 2 ** 25 < 5 ** 50                                   # T^2 < 2N branches
+    assert 192 ** 75 < 5 ** 275                                # Branch 4 (g = b, exp 6/11)
+
+    # Exact crossover of 5*N^(14/25) vs BVZ (2N)^(3/5): N > 5^25 / 2^15 (rounds to 9.09e12)
+    cross_123 = Fraction(5 ** 25, 2 ** 15)
+    assert_rounded_dec(cross_123 / 10**12, 2, 909)
+    print("[PASS] Check 4b: v2 Theorem 1.4 verified (C3_75^(1/75) < 4.81 < 5, all 4 branches, crossover 9.09e12).")
 
 
 def check_descartes_spoof():
@@ -207,6 +231,7 @@ def main():
     check_table1_and_theorem1()
     check_theorem2_table2()
     check_theorem3_pj()
+    check_theorem4_p1p2p3()
     check_descartes_spoof()
     check_small_prime_edge_cases()
     if args.self_test:

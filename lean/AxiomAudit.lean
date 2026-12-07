@@ -1,6 +1,7 @@
 import Lean
 import SecondLargestPrime
 import Unconditional
+import TopThreeAndLinear
 
 /-!
 # Machine-Enforced Axiom Audit for `SecondLargestPrime` and `Unconditional`
@@ -58,7 +59,19 @@ private def auditedDecls : List Name :=
     `SecondLargestPrime.theorem_1_2_top_two_product,
     `SecondLargestPrime.theorem_1_3_jth_largest_prime,
     `SecondLargestPrime.theorem_1_3_third_largest,
-    `SecondLargestPrime.theorem_1_3_fourth_largest ]
+    `SecondLargestPrime.theorem_1_3_fourth_largest,
+    -- TopThreeAndLinear.lean: v2 Unconditional Upgrades (ω(N) ≥ 4, Linear 1/(2j+1), Top-Three 14/25)
+    `SecondLargestPrime.omega_ge_four,
+    `SecondLargestPrime.bernoulli_nat,
+    `SecondLargestPrime.sigmaPow_split,
+    `SecondLargestPrime.sigma_odd_of_odd_square,
+    `SecondLargestPrime.jth_largest_prime_linear_bound,
+    `SecondLargestPrime.linear_coeff_lt_two_pow,
+    `SecondLargestPrime.theorem_1_3_linear_jth_largest_prime,
+    `SecondLargestPrime.theorem_1_3_third_largest_linear,
+    `SecondLargestPrime.theorem_1_3_fourth_largest_linear,
+    `SecondLargestPrime.C3_75_sharp_lt_five_pow,
+    `SecondLargestPrime.theorem_1_4_top_three_product ]
 
 #eval show CommandElabM Unit from do
   let env ← getEnv

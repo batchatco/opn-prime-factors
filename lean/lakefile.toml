@@ -1,9 +1,12 @@
 name = "opn-prime-factors"
-version = "1.0.0"
-defaultTargets = ["SecondLargestPrime", "Unconditional"]
+version = "2.0.0"
+defaultTargets = ["SecondLargestPrime", "Unconditional", "TopThreeAndLinear"]
 
 [[lean_lib]]
 name = "SecondLargestPrime"
 
 [[lean_lib]]
 name = "Unconditional"
+
+[[lean_lib]]
+name = "TopThreeAndLinear"
